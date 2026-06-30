@@ -1,0 +1,52 @@
+# Trade data & PnL
+orc/*trades*
+orc/shadow_audit*
+orc/performance_metrics*
+orc/archived_trades/
+orc/*.csv
+orc/analyze_audit.py
+
+# Training data & checkpoints
+training/data/
+orc/rl_policy*.zip
+orc/rl_policy*/
+
+# Logs
+logs/
+*.log
+
+# Backups
+PYTHON\ BAKfiles/
+BACKUP_EMERGENCY/
+*.bak
+*.bak-*
+
+# Sensitive
+*.env
+params.json
+db.py
+*.db
+*.sqlite
+
+# Cache & runtime
+__pycache__/
+*.pyc
+.cache/
+overseer_state.json
+_signal_state.json
+*_cache.json
+
+# Large external repos
+I-N*/
+HANDOFF_ARCHIVE/
+stocksharp/
+vnpy/
+abu/
+demeter/
+tqsdk-python/
+
+# Stress tests
+stress_test_results*
+
+# Archive
+archived_logs/
