@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Samwise SAM-tab Mock · v5</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=IM+Fell+English+SC&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--accent:#80009D;--long:#00d4a0;--short:#f43f5e;--wait:#f59e0b;--dim:#71717a;--border:rgba(255,255,255,0.06);--r:0.75rem;--scan-opacity:0.018;--pnl-glow:rgba(0,212,160,0.4);--pnl-glow-hot:rgba(0,212,160,0.85);--tv-bg:#131722;--tv-grid:#1e222d;--tv-axis:#787b86;--tv-up:#26a69a;--tv-dn:#ef5350;--tv-crosshair:#758696}
+    /* ── Animations ────────────────────────────────── */
+    @keyframes pnl-pulse{0%{text-shadow:0 0 8px var(--pnl-glow)}30%{text-shadow:0 0 24px var(--pnl-glow-hot)}100%{text-shadow:0 0 8px var(--pnl-glow)}}
+    @keyframes breathe{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+    @keyframes shimmer-tag{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+    @keyframes scanline{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+    .pnl-pulse{animation:pnl-pulse 0.7s ease-out}
+    .breathe-dot{animation:breathe 2s ease-in-out infinite}
+    .vlong-tag{background:linear-gradient(90deg,rgba(0,212,160,0.18),rgba(0,212,160,0.08),rgba(0,212,160,0.18));background-size:200% 100%;animation:shimmer-tag 3s linear infinite}
+    .vshort-tag{background:linear-gradient(90deg,rgba(244,63,94,0.18),rgba(244,63,94,0.08),rgba(244,63,94,0.18));background-size:200% 100%;animation:shimmer-tag 3s linear infinite}
+    /* ── Scanline overlays on charts ───────────────── */
+    .chart-svg{position:relative}
+    .chart-svg::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:4px;background:repeating-linear-gradient(0deg,rgba(255,255,255,var(--scan-opacity)) 0px,rgba(255,255,255,var(--scan-opacity)) 1px,transparent 1px,transparent 3px);z-index:2}
+    .chart-svg::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(0,212,160,0.08) 50%,transparent 100%);animation:scanline 8s linear infinite;z-index:1}
+    /* ── 3D depth + micro-interactions ──────────────── */
+    :root{--z-bg:0;--z-card:10;--z-banner:20;--z-overlay:50;--z-modal:100}
+    body{perspective:2400px;perspective-origin:50% 30%}
+    /* Cards get layered shadows — base + ambient + key light from top-left */
+    .card{position:relative;background:linear-gradient(180deg,#0e0e14 0%,#0a0a10 100%);border:1px solid rgba(255,255,255,0.05);border-radius:10px;padding:11px;box-shadow:0 1px 0 rgba(255,255,255,0.04) inset,0 2px 4px rgba(0,0,0,0.4),0 8px 20px rgba(0,0,0,0.35),0 20px 50px rgba(0,0,0,0.25);transition:transform 280ms cubic-bezier(0.2,0.8,0.2,1),box-shadow 280ms ease,border-color 280ms ease;transform-style:preserve-3d;will-change:transform}
+    .card:hover{transform:translateY(-3px) scale(1.005);box-shadow:0 1px 0 rgba(255,255,255,0.06) inset,0 4px 8px rgba(0,0,0,0.5),0 14px 32px rgba(0,0,0,0.45),0 28px 70px rgba(0,0,0,0.35);border-color:rgba(255,255,255,0.09)}
+    /* Hot/alert cards: glowing border accent */
+    .card.hot{box-shadow:0 1px 0 rgba(255,255,255,0.04) inset,0 2px 4px rgba(0,0,0,0.4),0 8px 20px rgba(0,0,0,0.35),0 0 30px rgba(0,212,160,0.18),0 20px 50px rgba(0,0,0,0.25)}
+    .card.alert{box-shadow:0 1px 0 rgba(255,255,255,0.04) inset,0 2px 4px rgba(0,0,0,0.4),0 8px 20px rgba(0,0,0,0.35),0 0 30px rgba(244,63,94,0.2),0 20px 50px rgba(0,0,0,0.25)}
+    /* Hero card: extra depth — it's the focal point */
+    .hero{background:linear-gradient(180deg,#11111a 0%,#0c0c12 100%);box-shadow:0 1px 0 rgba(255,255,255,0.06) inset,0 2px 6px rgba(0,0,0,0.5),0 12px 28px rgba(0,0,0,0.4),0 28px 70px rgba(0,0,0,0.3),0 0 50px rgba(128,0,157,0.12)}
+    /* Banner sits on its own plane above the panels */
+    .banner{position:relative;z-index:var(--z-banner);backdrop-filter:blur(12px) saturate(180%);-webkit-backdrop-filter:blur(12px) saturate(180%);box-shadow:0 1px 0 rgba(0,212,160,0.3) inset,0 2px 6px rgba(0,0,0,0.5),0 8px 24px rgba(0,212,160,0.18),0 24px 60px rgba(0,0,0,0.4)}
+    /* Coin rail mini-cards: subtle hover lift + verdict glow */
+    .coin-mini{transition:transform 200ms cubic-bezier(0.2,0.8,0.2,1),background 200ms ease,border-color 200ms ease;position:relative}
+    .coin-mini:hover{transform:translateX(3px) translateY(-1px);background:rgba(255,255,255,0.025)}
+    .coin-mini.active{box-shadow:inset 3px 0 0 var(--accent),0 0 16px rgba(128,0,157,0.18)}
+    .coin-mini.active.long{box-shadow:inset 3px 0 0 var(--long),0 0 16px rgba(0,212,160,0.2)}
+    .coin-mini.active.short{box-shadow:inset 3px 0 0 var(--short),0 0 16px rgba(244,63,94,0.2)}
+    /* Buttons: real press feel */
+    .submit,.pos-card .actions button,.side-tog button{transition:all 180ms cubic-bezier(0.2,0.8,0.2,1);position:relative;overflow:hidden}
+    .submit:hover{transform:translateY(-1px);filter:brightness(1.18);box-shadow:0 6px 20px rgba(128,0,157,0.5),0 0 0 1px rgba(255,255,255,0.1) inset}
+    .submit:active{transform:translateY(1px) scale(0.99);filter:brightness(0.92);box-shadow:0 1px 3px rgba(128,0,157,0.4) inset}
+    /* Ripple effect on submit click */
+    .submit::after{content:'';position:absolute;top:50%;left:50%;width:0;height:0;border-radius:50%;background:rgba(255,255,255,0.4);transform:translate(-50%,-50%);transition:width 0.5s,height 0.5s,opacity 0.5s;opacity:0}
+    .submit:active::after{width:300px;height:300px;opacity:0;transition:0s}
+    .pos-card .actions button:hover{transform:translateY(-1px)}
+    .pos-card .actions button:active{transform:translateY(1px) scale(0.97)}
+    .side-tog button{transition:all 160ms ease}
+    .side-tog button:hover{filter:brightness(1.15)}
+    /* Heatmap/VP bars: shimmer on hover */
+    .liq-bar,.vp-bar{transition:filter 200ms ease,transform 200ms ease}
+    .liq-row:hover .liq-bar,.vp-row:hover .vp-bar{filter:brightness(1.4) saturate(1.3);transform:scaleX(1.04);transform-origin:left}
+    .vp-row:hover .vp-bar{transform-origin:left}
+    /* Tab pills: animated underline */
+    .tab{position:relative;transition:color 180ms ease}
+    .tab::after{content:'';position:absolute;bottom:-4px;left:50%;width:0;height:2px;background:var(--accent);transition:width 240ms cubic-bezier(0.2,0.8,0.2,1),left 240ms cubic-bezier(0.2,0.8,0.2,1)}
+    .tab:hover::after{width:60%;left:20%}
+    .tab.on::after{width:80%;left:10%;box-shadow:0 0 8px var(--accent)}
+    /* Verdict tag lift on hover */
+    .hero-v{transition:all 200ms ease;cursor:default}
+    .hero-v:hover{transform:translateY(-1px) scale(1.04);box-shadow:0 4px 12px rgba(0,212,160,0.4)}
+    /* Focus rings (accessibility + terminal vibe) */
+    *:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+    /* Selection styling */
+    ::selection{background:rgba(128,0,157,0.4);color:#fafafa}
+    /* Smooth scrollbars */
+    ::-webkit-scrollbar{width:6px;height:6px}
+    ::-webkit-scrollbar-track{background:rgba(255,255,255,0.02);border-radius:3px}
+    ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px;transition:background 200ms}
+    ::-webkit-scrollbar-thumb:hover{background:rgba(128,0,157,0.5)}
+    /* SVG price line gets a subtle draw-in animation on load */
+    @keyframes draw-line{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+    .price-line{stroke-dasharray:1000;animation:draw-line 1.4s cubic-bezier(0.2,0.8,0.2,1) forwards}
+    /* Tag badges pulse subtle on appearance */
+    @keyframes tag-pop{0%{transform:scale(0.85);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+    .tag-pop{animation:tag-pop 0.4s cubic-bezier(0.34,1.56,0.64,1) backwards}
+    /* ── TradingView-style chart (v5) ──────────────── */
+    .tv-chart{background:var(--tv-bg);border:1px solid #1e222d;border-radius:5px}
+    .tv-grid line{stroke:var(--tv-grid);stroke-width:1}
+    .tv-axis-text{fill:var(--tv-axis);font-family:'JetBrains Mono',monospace;font-size:10px}
+    .tv-candle-up rect{fill:var(--tv-up);stroke:var(--tv-up);stroke-width:1}
+    .tv-candle-dn rect{fill:var(--tv-dn);stroke:var(--tv-dn);stroke-width:1}
+    .tv-candle-up line{stroke:var(--tv-up);stroke-width:1}
+    .tv-candle-dn line{stroke:var(--tv-dn);stroke-width:1}
+    .tv-vol-up{fill:var(--tv-up);opacity:0.5}
+    .tv-vol-dn{fill:var(--tv-dn);opacity:0.5}
+    .tv-avwap{stroke:#5856D6;stroke-width:1.5;stroke-dasharray:6 3;fill:none;opacity:0.9}
+    .tv-last-price-line{stroke:var(--long);stroke-width:1;stroke-dasharray:2 2}
+    .tv-last-price-tag{fill:var(--long)}
+    .tv-last-price-tag-text{fill:#052e16;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700}
+    .tv-tooltip{position:absolute;background:rgba(20,24,36,0.96);border:1px solid #2a2e39;border-radius:4px;padding:6px 9px;font-family:'JetBrains Mono',monospace;font-size:10px;color:#d1d4dc;pointer-events:none;opacity:0;transition:opacity 120ms ease;z-index:10;min-width:160px;box-shadow:0 4px 16px rgba(0,0,0,0.5);backdrop-filter:blur(4px)}
+    .tv-tooltip.show{opacity:1}
+    .tv-tooltip .row{display:flex;justify-content:space-between;gap:12px;padding:1px 0}
+    .tv-tooltip .row .k{color:var(--tv-axis)}
+    .tv-tooltip .row .v{color:#d1d4dc;font-weight:600}
+    .tv-tooltip .row .v.up{color:var(--tv-up)}
+    .tv-tooltip .row .v.dn{color:var(--tv-dn)}
+    .tv-crosshair-v{stroke:var(--tv-crosshair);stroke-width:1;stroke-dasharray:3 3;opacity:0;transition:opacity 100ms}
+    .tv-crosshair-v.show{opacity:0.7}
+    .tv-crosshair-h{stroke:var(--tv-crosshair);stroke-width:1;stroke-dasharray:3 3;opacity:0;transition:opacity 100ms}
+    .tv-crosshair-h.show{opacity:0.5}
+    .tv-tooltip-wrap{position:relative}
+    /* Smooth candle appearance */
+    @keyframes candle-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+    .tv-candle{animation:candle-in 0.3s ease-out backwards}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{min-height:100%;background:#000;color:#fafafa;font-family:'Inter',system-ui,sans-serif;font-size:13px}
+    .mesh{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 40% at 20% 20%,rgba(128,0,157,0.08) 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 80% 80%,rgba(88,86,214,0.05) 0%,transparent 70%);}
+    body>*{position:relative;z-index:1}
+    .card{background:#0c0c10;border:1px solid var(--border);border-radius:8px;padding:11px}
+    .card.hot{border-color:rgba(0,212,160,0.3);background:linear-gradient(135deg,#0c0c10 0%,rgba(0,212,160,0.04) 100%)}
+    .card.alert{border-color:rgba(244,63,94,0.4);background:linear-gradient(135deg,#0c0c10 0%,rgba(244,63,94,0.06) 100%)}
+    .lbl{font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--dim)}
+    .tiny{font-size:8px;color:var(--dim);letter-spacing:0.06em;text-transform:uppercase}
+    .num{font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace}
+    /* Labels (non-numeric) drop monospace — Inter reads cleaner, lets Mono numbers pop */
+    .pos{color:var(--long)}
+    .neg{color:var(--short)}
+    .neu{color:var(--wait)}
+    .mono{font-family:'JetBrains Mono',monospace}
+    .bar{height:4px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;width:100%}
+    .bar>i{display:block;height:4px;border-radius:2px}
+    .row{display:flex;justify-content:space-between;align-items:center}
+    .row.gap{gap:6px}
+
+    /* ── Shell ─────────────────────────────────────── */
+    .shell{max-width:1620px;margin:0 auto;padding:14px;display:grid;grid-template-columns:300px 1fr 360px;gap:12px;align-items:start}
+    .col{display:flex;flex-direction:column;gap:10px}
+
+    /* ── Header ────────────────────────────────────── */
+    header{background:rgba(0,0,0,0.85);border-bottom:1px solid var(--border);padding:8px 18px;display:flex;align-items:center;gap:12px}
+    .brand{font-family:'Uncial Antiqua',serif;font-size:14px;color:var(--accent);letter-spacing:0.06em}
+    .tabs{display:flex;gap:2px;background:rgba(255,255,255,0.04);padding:3px;border-radius:6px;border:1px solid var(--border)}
+    .tab{background:transparent;color:var(--dim);border:0;padding:4px 11px;border-radius:4px;font-size:11px;cursor:pointer;letter-spacing:0.03em}
+    .tab.on{background:rgba(128,0,157,0.12);color:var(--accent);font-weight:600}
+    .ticker{flex:1;font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;overflow:hidden;white-space:nowrap}
+    .ticker .up{color:var(--long)} .ticker .dn{color:var(--short)} .ticker .fl{color:var(--wait)}
+    .clock{font-family:'Inter',sans-serif;font-size:11px;color:rgba(255,255,255,0.55)}
+    .bal{border:1px solid rgba(0,212,160,0.3);background:rgba(0,212,160,0.05);padding:3px 10px;border-radius:6px;text-align:right;min-width:90px}
+    .bal .v{font-size:14px;font-weight:700;color:var(--long);font-family:'JetBrains Mono',monospace;text-shadow:0 0 10px rgba(0,212,160,0.4);line-height:1.1}
+    .bal .k{font-size:8px;color:rgba(0,212,160,0.55);letter-spacing:0.12em}
+
+    /* ── In-trade banner ───────────────────────────── */
+    .banner{margin:0 14px 10px;display:flex;align-items:center;gap:14px;padding:10px 16px;border:1px solid rgba(0,212,160,0.4);background:rgba(0,212,160,0.06);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:12px;box-shadow:0 0 20px rgba(0,212,160,0.08)}
+    .banner .sym{font-family:'IM Fell English SC',serif;font-size:15px;color:#fafafa}
+    .banner .side{font-weight:700;color:var(--long);letter-spacing:0.1em;font-size:12px}
+    .banner .pnl{font-weight:700;color:var(--long);font-size:22px;text-shadow:0 0 14px rgba(0,212,160,0.5);margin-left:auto}
+    .banner .meta{color:var(--dim);font-size:11px}
+    .banner .sep{color:var(--dim);opacity:0.5}
+
+    /* ── Coin rail ─────────────────────────────────── */
+    .coin-mini{padding:9px 11px;display:flex;flex-direction:column;gap:4px;cursor:pointer;border-left:3px solid transparent;border-radius:4px}
+    .coin-mini.active{background:rgba(128,0,157,0.08);border-left-color:var(--accent)}
+    .coin-mini.long{border-left-color:var(--long)}
+    .coin-mini.short{border-left-color:var(--short)}
+    .coin-mini.wait{border-left-color:var(--dim)}
+    .cm-row{display:flex;justify-content:space-between;align-items:baseline}
+    .cm-name{font-family:'IM Fell English SC',serif;font-size:13px}
+    .cm-v{font-size:9px;font-weight:700;letter-spacing:0.1em;padding:2px 5px;border-radius:3px}
+    .cm-v.long{background:rgba(0,212,160,0.15);color:var(--long)}
+    .cm-v.short{background:rgba(244,63,94,0.15);color:var(--short)}
+    .cm-v.wait{background:rgba(245,158,11,0.1);color:var(--wait)}
+    .cm-price{font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace}
+    .cm-conf{font-size:10px;color:var(--dim)}
+
+    /* ── Hero ──────────────────────────────────────── */
+    .hero{padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(135deg,#0c0c10 0%,rgba(128,0,157,0.07) 100%);border-color:rgba(128,0,157,0.35)}
+    .hero-row1{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+    .hero-sym{font-family:'IM Fell English SC',serif;font-size:20px}
+    .hero-price{font-size:36px;font-weight:500;line-height:1;font-family:'JetBrains Mono',monospace;letter-spacing:-0.025em}
+    .hero-chg{font-size:12px;font-weight:600}
+    .hero-v{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:0.08em;background:rgba(0,212,160,0.14);color:var(--long);border:1px solid rgba(0,212,160,0.35)}
+    .hero-conf{font-size:24px;font-weight:600;color:var(--long);font-family:'JetBrains Mono',monospace;line-height:1}
+    .hero-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding-top:9px;border-top:1px solid var(--border)}
+    .hcell{display:flex;flex-direction:column;gap:3px}
+    .hcell .v{font-size:12px;font-weight:600;font-family:'JetBrains Mono',monospace}
+
+    /* ── Chart row ─────────────────────────────────── */
+    .chart-row{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+    .chart-box{display:flex;flex-direction:column;gap:6px}
+    .chart-svg{width:100%;height:170px;display:block;background:rgba(0,0,0,0.3);border-radius:4px;border:1px solid var(--border)}
+
+    /* ── Trade call ────────────────────────────────── */
+    .tc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px}
+    .tc-cell{padding:10px 6px;border-radius:6px;text-align:center;border:1px solid var(--border)}
+    .tc-cell.entry{background:rgba(255,255,255,0.03)}
+    .tc-cell.sl{background:rgba(244,63,94,0.07);border-color:rgba(244,63,94,0.25)}
+    .tc-cell.tp{background:rgba(0,212,160,0.07);border-color:rgba(0,212,160,0.25)}
+    .tc-lbl{font-size:9px;letter-spacing:0.1em;color:var(--dim);margin-bottom:4px}
+    .tc-val{font-size:17px;font-weight:700;font-family:'JetBrains Mono',monospace}
+
+    /* ── Sam read ──────────────────────────────────── */
+    .sam{font-size:12px;line-height:1.55;color:rgba(255,255,255,0.82);font-style:italic;padding:11px 13px;border-left:3px solid var(--accent);background:rgba(128,0,157,0.05);border-radius:0 6px 6px 0}
+
+    /* ── Pressure grid ─────────────────────────────── */
+    .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .pgrid .hcell .v{font-size:11px}
+
+    /* ── Right column: Place Trade ─────────────────── */
+    .place{display:flex;flex-direction:column;gap:8px}
+    .place label{font-size:9px;letter-spacing:0.08em;color:var(--dim);text-transform:uppercase;display:block;margin-bottom:3px}
+    .place select,.place input{background:#000;border:1px solid var(--border);color:#fafafa;padding:6px 8px;border-radius:5px;font-size:12px;font-family:'JetBrains Mono',monospace;width:100%}
+    .side-tog{display:flex;border:1px solid var(--border);border-radius:5px;overflow:hidden}
+    .side-tog button{flex:1;background:transparent;border:0;color:var(--dim);padding:6px;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0.08em;font-family:inherit}
+    .side-tog button.long.active{background:var(--long);color:#052e16}
+    .side-tog button.short.active{background:var(--short);color:#2d0a0a}
+    .submit{padding:9px;background:linear-gradient(135deg,var(--accent) 0%,#5b0072 100%);border:0;color:#fff;font-weight:700;border-radius:6px;cursor:pointer;font-size:12px;letter-spacing:0.08em;font-family:inherit;box-shadow:0 4px 14px rgba(128,0,157,0.3)}
+    .submit:hover{filter:brightness(1.15)}
+
+    /* ── Open position ─────────────────────────────── */
+    .pos-card{padding:11px;display:flex;flex-direction:column;gap:4px;border-color:rgba(0,212,160,0.35);background:linear-gradient(135deg,rgba(0,212,160,0.06) 0%,#0c0c10 100%)}
+    .pos-card .pnl{font-size:36px;font-weight:600;color:var(--long);text-shadow:0 0 18px rgba(0,212,160,0.55);font-family:'JetBrains Mono',monospace;line-height:1;letter-spacing:-0.02em}
+    .pos-card .meta{font-size:10px;color:var(--dim);display:flex;justify-content:space-between}
+    .pos-card .actions{display:flex;gap:5px;margin-top:5px}
+    .pos-card .actions button{flex:1;padding:5px;font-size:10px;font-weight:700;border:1px solid var(--border);background:transparent;color:var(--dim);border-radius:4px;cursor:pointer;letter-spacing:0.08em;font-family:inherit}
+    .pos-card .actions .close:hover{background:rgba(244,63,94,0.12);color:var(--short);border-color:rgba(244,63,94,0.35)}
+    .pos-card .actions .trail:hover{background:rgba(245,158,11,0.12);color:var(--wait);border-color:rgba(245,158,11,0.35)}
+
+    /* ── Liquidation heatmap ───────────────────────── */
+    .liq{display:flex;flex-direction:column;gap:2px;font-family:'JetBrains Mono',monospace;font-size:10px}
+    .liq-row{display:grid;grid-template-columns:50px 1fr 50px;gap:6px;align-items:center;padding:2px 0;position:relative}
+    .liq-bar{height:10px;border-radius:2px;position:relative}
+    .liq-bar.long{background:linear-gradient(90deg,transparent,rgba(244,63,94,0.5));justify-self:start}
+    .liq-bar.short{background:linear-gradient(90deg,rgba(0,212,160,0.5),transparent);justify-self:end}
+    .liq-price{color:var(--dim);font-weight:600}
+    .liq-size{color:var(--dim);font-size:9px;text-align:right}
+    .liq-now{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed rgba(0,212,160,0.4);border-bottom:1px dashed rgba(0,212,160,0.4);margin:3px 0;color:var(--long);font-weight:700}
+    .liq-now::before{content:'◆'}
+
+    /* ── Volume profile ────────────────────────────── */
+    .vp{display:flex;flex-direction:column;gap:2px;font-family:'JetBrains Mono',monospace;font-size:10px}
+    .vp-row{display:grid;grid-template-columns:50px 1fr 40px;gap:6px;align-items:center;padding:2px 0}
+    .vp-bar{height:9px;background:rgba(88,86,214,0.5);border-radius:1px}
+    .vp-price{color:var(--dim);font-weight:600}
+    .vp-vol{color:var(--dim);font-size:9px;text-align:right}
+    .vp-row.poc .vp-bar{background:rgba(0,212,160,0.7)}
+    .vp-row.poc .vp-price{color:var(--long);font-weight:700}
+    .vp-row.vah .vp-price,.vp-row.val .vp-price{color:var(--wait);font-weight:700}
+    .vp-tag{font-size:8px;padding:1px 4px;border-radius:2px;background:rgba(245,158,11,0.15);color:var(--wait);letter-spacing:0.06em;margin-left:4px}
+
+    /* ── CVD Divergence alert ──────────────────────── */
+    .divergence{padding:11px;display:flex;flex-direction:column;gap:7px}
+    .div-tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:0.1em;padding:3px 8px;border-radius:4px;width:fit-content}
+    .div-tag.warn{background:rgba(245,158,11,0.15);color:var(--wait);border:1px solid rgba(245,158,11,0.35)}
+    .div-tag.ok{background:rgba(0,212,160,0.12);color:var(--long);border:1px solid rgba(0,212,160,0.3)}
+    .div-tag.bad{background:rgba(244,63,94,0.15);color:var(--short);border:1px solid rgba(244,63,94,0.35)}
+    .div-note{font-size:11px;color:rgba(255,255,255,0.7);line-height:1.45}
+
+    /* ── OI + Funding histogram ────────────────────── */
+    .oif{display:flex;flex-direction:column;gap:5px}
+    .oif-row{font-size:10px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+    .oif-num{font-family:'JetBrains Mono',monospace;color:#fafafa;font-weight:600}
+
+    /* ── Key levels ────────────────────────────────── */
+    .keys{display:flex;flex-direction:column;gap:5px;font-size:11px}
+    .keys .row{padding:4px 0;border-bottom:1px solid var(--border)}
+    .keys .row:last-child{border-bottom:0}
+    .keys .k{color:var(--dim);font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-family:'Inter',sans-serif;font-weight:500}
+    .keys .v{font-family:'JetBrains Mono',monospace;font-weight:600}
+
+    /* ── News ──────────────────────────────────────── */
+    .news{display:flex;flex-direction:column;gap:5px;font-size:11px}
+    .news .n{padding:5px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
+    .news .n:last-child{border-bottom:0}
+    .news .src{font-size:9px;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;font-family:'Inter',sans-serif;font-weight:600}
+    .news .ttl{color:rgba(255,255,255,0.85);line-height:1.35}
+
+    /* ── Pressure detail ───────────────────────────── */
+    .pd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .pd .c{display:flex;flex-direction:column;gap:3px}
+
+    /* ── Mock tag ──────────────────────────────────── */
+    .mock-tag{position:fixed;bottom:10px;right:10px;background:rgba(128,0,157,0.25);border:1px solid var(--accent);color:#fff;font-size:10px;padding:5px 10px;border-radius:100px;letter-spacing:0.1em;font-weight:600;z-index:99}
+    .mock-tag a{color:#fff;text-decoration:none}
+  </style>
+</head>
+<body>
+<div class="mesh"></div>
+
+<!-- ═══ HEADER ═══════════════════════════════════════════════════════ -->
+<header>
+  <div class="brand">[Samwise].V2</div>
+  <div class="tabs">
+    <button class="tab on">[SAM]</button>
+    <button class="tab">[O.R.C]</button>
+    <button class="tab">[RL]</button>
+    <button class="tab">💬 Chat</button>
+    <button class="tab" id="tab-dq" onclick="switchDevTab('dq')">DQ</button>
+  </div>
+  <div class="ticker">
+    <span class="up">BTC 65,432 ▲0.64%</span> &nbsp;·&nbsp;
+    <span class="fl">ETH 3,420 ▬0.12%</span> &nbsp;·&nbsp;
+    <span class="dn">SOL 148.20 ▼0.31%</span> &nbsp;·&nbsp;
+    <span>Funding <span class="up">+0.0125%</span></span> &nbsp;·&nbsp;
+    <span>OI <span class="up">$24.1B ▲2.3%</span></span> &nbsp;·&nbsp;
+    <span>F&amp;G <span class="neu">71</span></span>
+  </div>
+  <div class="clock">01:24:37 NZ</div>
+  <div class="bal">
+    <div class="v">$63.18</div>
+    <div class="k">HL BALANCE</div>
+  </div>
+</header>
+
+<!-- ═══ IN-TRADE BANNER ═══════════════════════════════════════════════ -->
+<div class="banner">
+  <span class="breathe-dot" style="width:8px;height:8px;border-radius:50%;background:var(--long);box-shadow:0 0 8px var(--long);flex-shrink:0"></span>
+  <span class="sym">BTC/USD</span>
+  <span class="sep">·</span>
+  <span class="side">▲ LONG</span>
+  <span class="sep">·</span>
+  <span>Entry <span class="num" style="color:#fafafa">65,218.40</span></span>
+  <span class="sep">·</span>
+  <span>Size <span class="num" style="color:#fafafa">0.00115 BTC</span></span>
+  <span class="sep">·</span>
+  <span class="meta">5x lev</span>
+  <span class="pnl pnl-pulse">+$4.20 (+0.64%)</span>
+  <span class="meta">12m in trade</span>
+</div>
+
+<!-- ═══ 3-COLUMN SHELL ═══════════════════════════════════════════════ -->
+<div class="shell">
+
+  <!-- ─── LEFT RAIL · low velocity ─────────────────── -->
+  <div class="col">
+
+    <!-- Coin Rail -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:8px">Coin Rail · focus BTC</div>
+      <div class="coin-mini active long">
+        <div class="cm-row"><span class="cm-name">BTC/USD</span><span class="cm-v long">LONG</span></div>
+        <div class="cm-row"><span class="cm-price">$65,432.10</span><span class="cm-conf">72% · RL ▲</span></div>
+        <svg viewBox="0 0 100 12" style="height:10px;width:100%"><polyline points="0,9 10,8 20,10 30,7 40,6 50,4 60,5 70,3 80,2 90,1 100,0.5" fill="none" stroke="#00d4a0" stroke-width="1.2"/></svg>
+      </div>
+      <div class="coin-mini wait" style="margin-top:4px">
+        <div class="cm-row"><span class="cm-name">ETH/USD</span><span class="cm-v wait">WAIT</span></div>
+        <div class="cm-row"><span class="cm-price">$3,420.55</span><span class="cm-conf">44%</span></div>
+        <svg viewBox="0 0 100 12" style="height:10px;width:100%"><polyline points="0,6 10,5 20,7 30,6 40,5 50,6 60,7 70,6 80,5 90,6 100,6" fill="none" stroke="#f59e0b" stroke-width="1.2"/></svg>
+      </div>
+      <div class="coin-mini short" style="margin-top:4px">
+        <div class="cm-row"><span class="cm-name">SOL/USD</span><span class="cm-v short">SHORT</span></div>
+        <div class="cm-row"><span class="cm-price">$148.20</span><span class="cm-conf">61%</span></div>
+        <svg viewBox="0 0 100 12" style="height:10px;width:100%"><polyline points="0,2 10,3 20,4 30,6 40,7 50,8 60,9 70,10 80,11 90,10 100,11" fill="none" stroke="#f43f5e" stroke-width="1.2"/></svg>
+      </div>
+    </div>
+
+    <!-- Liquidation Heatmap -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:7px">💥 Liquidation Heatmap · BTC</div>
+      <div class="liq">
+        <div class="liq-row"><span class="liq-price">66,500</span><div class="liq-bar long" style="width:78%;opacity:0.75"></div><span class="liq-size">1.2K</span></div>
+        <div class="liq-row"><span class="liq-price">66,200</span><div class="liq-bar long" style="width:62%;opacity:0.6"></div><span class="liq-size">850</span></div>
+        <div class="liq-row"><span class="liq-price">66,000</span><div class="liq-bar long" style="width:88%;opacity:1"></div><span class="liq-size">1.4K 🔥</span></div>
+        <div class="liq-row"><span class="liq-price">65,800</span><div class="liq-bar long" style="width:38%;opacity:0.35"></div><span class="liq-size">420</span></div>
+        <div class="liq-row"><span class="liq-price">65,600</span><div class="liq-bar long" style="width:30%;opacity:0.3"></div><span class="liq-size">310</span></div>
+        <div class="liq-now"><span>65,432 NOW</span><span style="margin-left:auto;font-size:9px;color:var(--dim);font-weight:400">↑ longs above · ↓ shorts below</span></div>
+        <div class="liq-row"><span class="liq-price">65,200</span><div class="liq-bar short" style="width:55%;opacity:0.55"></div><span class="liq-size">680 🔥</span></div>
+        <div class="liq-row"><span class="liq-price">65,000</span><div class="liq-bar short" style="width:82%;opacity:0.95"></div><span class="liq-size">1.1K 🔥</span></div>
+        <div class="liq-row"><span class="liq-price">64,800</span><div class="liq-bar short" style="width:48%;opacity:0.45"></div><span class="liq-size">540</span></div>
+        <div class="liq-row"><span class="liq-price">64,500</span><div class="liq-bar short" style="width:32%;opacity:0.3"></div><span class="liq-size">360</span></div>
+      </div>
+      <div style="margin-top:7px;padding-top:6px;border-top:1px solid var(--border);font-size:10px;color:var(--dim);line-height:1.4">
+        <span class="pos">Target 66,000</span> (long liq) · <span class="neg">Trap 65,000</span> (short liq)
+      </div>
+    </div>
+
+    <!-- Volume Profile -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:7px">📊 Volume Profile · BTC 24h</div>
+      <div class="vp">
+        <div class="vp-row vah"><span class="vp-price">66,200</span><div class="vp-bar" style="width:65%;opacity:0.55"></div><span class="vp-vol">1.2K <span class="vp-tag">VAH</span></span></div>
+        <div class="vp-row"><span class="vp-price">66,000</span><div class="vp-bar" style="width:82%;opacity:0.75"></div><span class="vp-vol">1.5K</span></div>
+        <div class="vp-row poc"><span class="vp-price">65,800</span><div class="vp-bar" style="width:100%;opacity:1"></div><span class="vp-vol">1.9K <span class="vp-tag" style="background:rgba(0,212,160,0.2);color:var(--long)">POC</span></span></div>
+        <div class="vp-row"><span class="vp-price">65,600</span><div class="vp-bar" style="width:55%;opacity:0.5"></div><span class="vp-vol">980</span></div>
+        <div class="vp-row"><span class="vp-price">65,400</span><div class="vp-bar" style="width:72%;opacity:0.65"></div><span class="vp-vol">1.3K</span></div>
+        <div class="vp-row"><span class="vp-price">65,200</span><div class="vp-bar" style="width:48%;opacity:0.45"></div><span class="vp-vol">860</span></div>
+        <div class="vp-row val"><span class="vp-price">65,000</span><div class="vp-bar" style="width:78%;opacity:0.7"></div><span class="vp-vol">1.4K <span class="vp-tag">VAL</span></span></div>
+      </div>
+      <div style="margin-top:7px;font-size:10px;color:var(--dim);line-height:1.4">
+        Price in <span class="pos">value area</span> · POC above = bullish bias
+      </div>
+    </div>
+
+    <!-- News Feed -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">📰 News · 3 fresh</div>
+      <div class="news">
+        <div class="n"><span class="src">CoinDesk · 8m</span><span class="ttl">BTC ETF inflows hit $243M Tue, largest since Mar</span></div>
+        <div class="n"><span class="src">The Block · 24m</span><span class="ttl">Hyperliquid adds 3 new perp markets, $1.2B OI</span></div>
+        <div class="n"><span class="src">Bloomberg · 1h</span><span class="ttl">Fed minutes signal patient stance on rate cuts</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── CENTER · decision ────────────────────────── -->
+  <div class="col">
+
+    <!-- Hero -->
+    <div class="card hero">
+      <div class="hero-row1">
+        <div>
+          <div class="hero-sym">BTC/USD</div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-top:4px">
+            <div class="hero-price">$65,432.10</div>
+            <div class="hero-chg pos">▲ +0.64%</div>
+          </div>
+          <div style="font-size:10px;color:var(--dim);margin-top:4px;font-family:'JetBrains Mono',monospace">
+            24h vol $2.8B · 24h range 64,812 – 65,890
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <span class="hero-v vlong-tag tag-pop">▲ LONG</span>
+          <div style="text-align:right">
+            <div class="lbl" style="margin-bottom:2px">Confidence</div>
+            <div class="hero-conf">72<span style="font-size:14px;color:var(--dim)">%</span></div>
+          </div>
+          <div style="text-align:right">
+            <div class="lbl" style="margin-bottom:2px">RL Read</div>
+            <div style="font-size:18px;font-weight:700;color:var(--long)">▲ HOLD</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-strip">
+        <div class="hcell"><div class="lbl">OB Imbal</div><div class="v pos">+0.34</div><div class="bar"><i style="width:67%;background:var(--long)"></i></div></div>
+        <div class="hcell"><div class="lbl">CVD</div><div class="v pos">+12.4M</div><div class="bar"><i style="width:74%;background:var(--long)"></i></div></div>
+        <div class="hcell"><div class="lbl">Funding</div><div class="v neu">+0.01%</div><div class="bar"><i style="width:50%;background:var(--wait)"></i></div></div>
+        <div class="hcell"><div class="lbl">OI Δ</div><div class="v pos">▲ 2.3%</div><div class="bar"><i style="width:62%;background:var(--long)"></i></div></div>
+        <div class="hcell"><div class="lbl">Whale Δ</div><div class="v pos">+2.1M</div><div class="bar"><i style="width:58%;background:var(--long)"></i></div></div>
+        <div class="hcell"><div class="lbl">HTF 4h</div><div class="v pos">▲ aligned</div><div class="bar"><i style="width:71%;background:var(--long)"></i></div></div>
+      </div>
+    </div>
+
+    <!-- Chart row: Price chart + OI/Funding -->
+    <div class="chart-row">
+      <!-- Mini price chart with AVWAP line -->
+      <div class="card chart-box">
+        <div class="row">
+          <div class="lbl">Price · Anchored VWAP · Volume</div>
+          <div style="display:flex;gap:4px;align-items:center">
+            <button style="font-size:9px;padding:2px 6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--dim);border-radius:3px;font-family:'JetBrains Mono',monospace;cursor:pointer">1m</button>
+            <button style="font-size:9px;padding:2px 6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--dim);border-radius:3px;font-family:'JetBrains Mono',monospace;cursor:pointer">5m</button>
+            <button style="font-size:9px;padding:2px 6px;background:rgba(38,166,154,0.18);border:1px solid rgba(38,166,154,0.4);color:var(--tv-up);border-radius:3px;font-family:'JetBrains Mono',monospace;cursor:pointer;font-weight:700">15m</button>
+            <button style="font-size:9px;padding:2px 6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--dim);border-radius:3px;font-family:'JetBrains Mono',monospace;cursor:pointer">1h</button>
+            <button style="font-size:9px;padding:2px 6px;background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--dim);border-radius:3px;font-family:'JetBrains Mono',monospace;cursor:pointer">4h</button>
+          </div>
+        </div>
+        <div class="tv-tooltip-wrap" style="position:relative">
+          <svg id="tv-chart-1" class="tv-chart chart-svg" viewBox="0 0 400 200" preserveAspectRatio="none" style="height:200px;width:100%;display:block">
+            <!-- background -->
+            <rect x="0" y="0" width="400" height="200" fill="var(--tv-bg)"/>
+            <!-- horizontal grid -->
+            <g class="tv-grid">
+              <line x1="0" y1="20"  x2="400" y2="20"/>
+              <line x1="0" y1="55"  x2="400" y2="55"/>
+              <line x1="0" y1="90"  x2="400" y2="90"/>
+              <line x1="0" y1="125" x2="400" y2="125"/>
+              <line x1="0" y1="155" x2="400" y2="155"/>
+            </g>
+            <!-- vertical grid (time) -->
+            <g class="tv-grid">
+              <line x1="50"  y1="0" x2="50"  y2="155"/>
+              <line x1="100" y1="0" x2="100" y2="155"/>
+              <line x1="150" y1="0" x2="150" y2="155"/>
+              <line x1="200" y1="0" x2="200" y2="155"/>
+              <line x1="250" y1="0" x2="250" y2="155"/>
+              <line x1="300" y1="0" x2="300" y2="155"/>
+              <line x1="350" y1="0" x2="350" y2="155"/>
+            </g>
+            <!-- right axis price labels -->
+            <g class="tv-axis-text" text-anchor="end">
+              <text x="395" y="14">66,200</text>
+              <text x="395" y="49">65,900</text>
+              <text x="395" y="84">65,600</text>
+              <text x="395" y="119">65,300</text>
+              <text x="395" y="154">65,000</text>
+            </g>
+            <!-- AVWAP -->
+            <path class="tv-avwap" d="M0,98 L400,68"/>
+            <text x="6" y="96" fill="#5856D6" font-size="9" font-family="JetBrains Mono" font-weight="600">AVWAP 65,320</text>
+            <!-- Volume pane divider -->
+            <line x1="0" y1="155" x2="400" y2="155" stroke="var(--tv-grid)" stroke-width="1"/>
+            <!-- Candles (30, with wicks) -->
+            <g id="tv-candles-1"></g>
+            <!-- Volume bars (separate pane, bottom 45px) -->
+            <g id="tv-vol-1"></g>
+            <!-- Crosshair lines (hidden by default) -->
+            <line id="tv-cv-1" class="tv-crosshair-v" x1="0" y1="0" x2="0" y2="155"/>
+            <line id="tv-ch-1" class="tv-crosshair-h" x1="0" y1="0" x2="400" y2="0"/>
+            <!-- Last price line + tag -->
+            <line class="tv-last-price-line" x1="0" y1="60" x2="400" y2="60"/>
+            <rect class="tv-last-price-tag" x="370" y="51" width="30" height="18" rx="2"/>
+            <text class="tv-last-price-tag-text" x="385" y="64" text-anchor="middle">65,432</text>
+            <!-- Time axis labels -->
+            <g class="tv-axis-text" text-anchor="middle">
+              <text x="50"  y="173">12:30</text>
+              <text x="100" y="173">13:00</text>
+              <text x="150" y="173">13:30</text>
+              <text x="200" y="173">14:00</text>
+              <text x="250" y="173">14:30</text>
+              <text x="300" y="173">15:00</text>
+              <text x="350" y="173">15:30</text>
+            </g>
+            <!-- Invisible hit area for mouse tracking -->
+            <rect id="tv-hit-1" x="0" y="0" width="400" height="155" fill="transparent"/>
+          </svg>
+          <div id="tv-tip-1" class="tv-tooltip"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace;margin-top:4px">
+          <span style="color:#5856D6">— — AVWAP 65,320</span><span>▲ Price above AVWAP · bullish</span><span style="color:var(--long)">Vol 2.8K</span>
+        </div>
+      </div>
+
+      <!-- OI + Funding histogram -->
+      <div class="card chart-box">
+        <div class="row">
+          <div class="lbl">OI · Funding · Leverage Trap</div>
+          <span class="div-tag warn">⚠ BUILDING</span>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 280 170" preserveAspectRatio="none">
+          <!-- grid -->
+          <line x1="0" y1="85" x2="280" y2="85" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2 3"/>
+          <!-- OI bars (left half scale) -->
+          <g>
+            <rect x="10"  y="120" width="14" height="30" fill="#5856D6" opacity="0.5"/>
+            <rect x="30"  y="110" width="14" height="40" fill="#5856D6" opacity="0.55"/>
+            <rect x="50"  y="115" width="14" height="35" fill="#5856D6" opacity="0.5"/>
+            <rect x="70"  y="100" width="14" height="50" fill="#5856D6" opacity="0.6"/>
+            <rect x="90"  y="95"  width="14" height="55" fill="#5856D6" opacity="0.65"/>
+            <rect x="110" y="85"  width="14" height="65" fill="#5856D6" opacity="0.7"/>
+            <rect x="130" y="75"  width="14" height="75" fill="#5856D6" opacity="0.75"/>
+            <rect x="150" y="80"  width="14" height="70" fill="#5856D6" opacity="0.7"/>
+            <rect x="170" y="65"  width="14" height="85" fill="#5856D6" opacity="0.85"/>
+            <rect x="190" y="55"  width="14" height="95" fill="#f43f5e" opacity="0.8"/>
+            <rect x="210" y="45"  width="14" height="105" fill="#f43f5e" opacity="0.85"/>
+            <rect x="230" y="35"  width="14" height="115" fill="#f43f5e" opacity="0.9"/>
+            <rect x="250" y="25"  width="14" height="125" fill="#f43f5e" opacity="0.95"/>
+          </g>
+          <!-- Funding line (right axis overlay) -->
+          <polyline points="17,145 37,140 57,148 77,135 97,128 117,118 137,108 157,112 177,95 197,82 217,72 237,62 257,55"
+                    fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <!-- Funding labels -->
+          <text x="265" y="60" fill="#f59e0b" font-size="9" font-family="JetBrains Mono" font-weight="700">+0.08%</text>
+          <text x="265" y="150" fill="#f59e0b" font-size="9" font-family="JetBrains Mono" opacity="0.6">+0.01%</text>
+          <!-- OI label -->
+          <text x="6" y="20" fill="#5856D6" font-size="9" font-family="JetBrains Mono" font-weight="600">OI 24.1B</text>
+          <text x="6" y="164" fill="#5856D6" font-size="8" font-family="JetBrains Mono" opacity="0.6">23.5B</text>
+          <!-- Current marker -->
+          <line x1="257" y1="0" x2="257" y2="170" stroke="rgba(255,255,255,0.15)" stroke-dasharray="2 2"/>
+          <text x="232" y="14" fill="#fff" font-size="8" font-family="JetBrains Mono" opacity="0.5">NOW</text>
+        </svg>
+        <div class="oif">
+          <div class="oif-row"><span>OI 24h Δ</span><span class="oif-num pos">+$542M (+2.3%)</span></div>
+          <div class="oif-row"><span>Funding (8h)</span><span class="oif-num neu">+0.0125%</span></div>
+          <div class="oif-row"><span>Long / Short</span><span class="oif-num">62% / 38%</span></div>
+          <div class="oif-row"><span>Liq risk</span><span class="oif-num neg" style="text-shadow:0 0 8px rgba(244,63,94,0.5)">HIGH · squeeze possible</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trade Call -->
+    <div class="card" style="padding:0">
+      <div style="padding:9px 13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:15px;color:var(--long)">▲</span>
+          <span style="font-family:'Uncial Antiqua',serif;font-size:13px;color:var(--long)">LONG · BTC</span>
+        </div>
+        <div style="font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace">updated 4s ago</div>
+      </div>
+      <div class="tc">
+        <div class="tc-cell entry">
+          <div class="tc-lbl">ENTRY</div>
+          <div class="tc-val">65,432</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:3px">market</div>
+        </div>
+        <div class="tc-cell sl">
+          <div class="tc-lbl" style="color:var(--short)">STOP LOSS</div>
+          <div class="tc-val neg">65,000</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:3px">-0.66% · 432 pts</div>
+        </div>
+        <div class="tc-cell tp">
+          <div class="tc-lbl" style="color:var(--long)">TAKE PROFIT</div>
+          <div class="tc-val pos">66,200</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:3px">+1.17% · 768 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sam's read -->
+    <div class="sam">
+      "BTC long holding clean — OB bid thick at 65.4k, CVD positive +12.4M, HTF 4h aligned up, price above AVWAP. <span class="pos">RL says hold.</span> Watch the 65k short-liq cluster: if it sweeps, trail to breakeven. Target 66k long-liq pool for the squeeze play."
+    </div>
+
+    <!-- Pressure Detail · multi-timeframe -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <div class="lbl">Pressure · per timeframe</div>
+        <div style="font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace">all aligned ▲</div>
+      </div>
+      <div class="pd">
+        <div class="c">
+          <div class="row"><span class="lbl">15m</span><span class="num pos" style="font-size:11px">62% bull</span></div>
+          <div class="bar"><i style="width:62%;background:var(--long)"></i></div>
+        </div>
+        <div class="c">
+          <div class="row"><span class="lbl">1h</span><span class="num pos" style="font-size:11px">71% bull</span></div>
+          <div class="bar"><i style="width:71%;background:var(--long)"></i></div>
+        </div>
+        <div class="c">
+          <div class="row"><span class="lbl">4h</span><span class="num pos" style="font-size:11px">74% bull</span></div>
+          <div class="bar"><i style="width:74%;background:var(--long)"></i></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── RIGHT · action ───────────────────────────── -->
+  <div class="col">
+
+    <!-- Place Trade -->
+    <div class="card place">
+      <div class="lbl">⚡ Place Trade · Hyperliquid</div>
+      <div>
+        <label>Coin</label>
+        <select><option>BTC</option><option>ETH</option><option>SOL</option></select>
+      </div>
+      <div>
+        <label>Side</label>
+        <div class="side-tog">
+          <button class="long active">LONG</button>
+          <button class="short">SHORT</button>
+        </div>
+      </div>
+      <div class="row gap">
+        <div style="flex:1">
+          <label>Size (USD)</label>
+          <input type="text" value="12.00">
+        </div>
+        <div style="width:70px">
+          <label>Lev</label>
+          <input type="text" value="5x" style="text-align:center">
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--dim);text-align:right">Equity $63.18 · max 19%</div>
+      <button class="submit">⚡ PLACE · LONG 0.00018 BTC @ 5x</button>
+    </div>
+
+    <!-- Open Position -->
+    <div class="card pos-card">
+      <div class="row">
+        <div class="lbl" style="color:var(--long)">Open Position · BTC</div>
+        <span class="cm-v long">LONG</span>
+      </div>
+      <div class="row" style="align-items:baseline">
+        <div class="pnl">+$4.20</div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--long);font-weight:600">+0.64%</div>
+          <div style="font-size:9px;color:var(--dim)">of $12 size</div>
+        </div>
+      </div>
+      <div class="meta"><span>Entry 65,218.40</span><span>Size 0.00115 BTC</span></div>
+      <div class="meta"><span>5x lev</span><span style="color:var(--long)">trailing ✓</span><span>12m</span></div>
+      <div class="actions">
+        <button class="close">✕ CLOSE @ MARKET</button>
+        <button class="trail">⇡ TRAIL +</button>
+      </div>
+    </div>
+
+    <!-- CVD Divergence Alert -->
+    <div class="card divergence alert">
+      <div class="row">
+        <div class="lbl">CVD Divergence Radar</div>
+        <span class="div-tag ok">✓ ALIGNED</span>
+      </div>
+      <div class="div-note">
+        Price ↑ and CVD ↑ together. <span class="pos">Move is real</span> — aggressive buyers confirmed. No trap.
+      </div>
+      <div style="font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace;display:flex;justify-content:space-between">
+        <span>Lookback 16 bars</span><span>Last check 3s ago</span>
+      </div>
+    </div>
+
+    <!-- Key Levels -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:8px">🎯 Key Levels · BTC</div>
+      <div class="keys">
+        <div class="row"><span class="k">AVWAP (Jun 20 low)</span><span class="v">65,320 <span class="pos" style="font-size:10px">+0.17%</span></span></div>
+        <div class="row"><span class="k">POC · 24h</span><span class="v pos">65,800</span></div>
+        <div class="row"><span class="k">VAH · 24h</span><span class="v neu">66,200</span></div>
+        <div class="row"><span class="k">VAL · 24h</span><span class="v neu">65,000</span></div>
+        <div class="row"><span class="k">Long liq cluster</span><span class="v neg">66,000 🔥</span></div>
+        <div class="row"><span class="k">Short liq cluster</span><span class="v pos">65,000 🔥</span></div>
+        <div class="row"><span class="k">Fib 0.618 (4h)</span><span class="v">65,540</span></div>
+        <div class="row"><span class="k">Fib 0.786 (4h)</span><span class="v">65,210</span></div>
+      </div>
+    </div>
+
+    <!-- Recent Closed -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">Recent Closed · today</div>
+      <div style="display:flex;flex-direction:column;font-size:11px;font-family:'JetBrains Mono',monospace">
+        <div class="row" style="padding:5px 0;border-bottom:1px solid var(--border)"><span>14:02 <span class="pos" style="font-weight:700">L</span> BTC</span><span class="pos">+$8.40</span></div>
+        <div class="row" style="padding:5px 0;border-bottom:1px solid var(--border)"><span>13:47 <span class="neg" style="font-weight:700">S</span> SOL</span><span class="neg">-$1.20</span></div>
+        <div class="row" style="padding:5px 0;border-bottom:1px solid var(--border)"><span>13:11 <span class="pos" style="font-weight:700">L</span> ETH</span><span class="pos">+$3.10</span></div>
+        <div class="row" style="padding:5px 0;border-bottom:1px solid var(--border)"><span>11:58 <span class="pos" style="font-weight:700">L</span> BTC</span><span class="pos">+$5.60</span></div>
+        <div class="row" style="padding:5px 0"><span>10:42 <span class="neg" style="font-weight:700">S</span> BTC</span><span class="neg">-$2.10</span></div>
+      </div>
+      <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:11px;font-family:'JetBrains Mono',monospace">
+        <span style="color:var(--dim)">Today P&amp;L</span>
+        <span class="pos" style="font-weight:700">+$13.80</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="mock-tag">MOCK v5 · <a href="/dev">/dev</a> · <a href="/">/live</a></div>
+
+<script>
+/* ── TradingView-style chart generator + crosshair (v5) ──────────── */
+(function(){
+  // Synthetic but realistic OHLCV data — 30 candles, BTC 15m
+  const N = 30;
+  const data = [];
+  let p = 64950;
+  for(let i = 0; i < N; i++){
+    const drift = (i < 8 ? -10 : i < 14 ? 5 : 28);
+    const noise = (Math.sin(i * 1.7) * 35) + (Math.cos(i * 0.9) * 22);
+    const open = p;
+    const close = p + drift + noise * 0.4;
+    const high = Math.max(open, close) + Math.abs(noise) * 0.6 + 8;
+    const low = Math.min(open, close) - Math.abs(noise) * 0.5 - 8;
+    const vol = 1200 + Math.abs(noise) * 30 + (i > 20 ? 800 : 0);
+    data.push({i, open, close, high, low, vol, time:`${(12 + Math.floor(i*15/60)).toString().padStart(2,'0')}:${((i*15)%60).toString().padStart(2,'0')}`});
+    p = close;
+  }
+  // Force last close = 65,432 to match hero price
+  data[N-1].close = 65432;
+  data[N-1].high = Math.max(data[N-1].high, 65432);
+  if(data[N-2].close > data[N-1].close) data[N-1].open = data[N-1].close + 12; else data[N-1].open = data[N-1].close - 12;
+
+  const pMin = 64800, pMax = 66200;
+  const yMain = 155, yPad = 8;
+  const yScale = v => yMain - yPad - ((v - pMin) / (pMax - pMin)) * (yMain - 2*yPad);
+
+  const candlesG = document.getElementById('tv-candles-1');
+  const volG     = document.getElementById('tv-vol-1');
+  const cv       = document.getElementById('tv-cv-1');
+  const ch       = document.getElementById('tv-ch-1');
+  const hit      = document.getElementById('tv-hit-1');
+  const tip      = document.getElementById('tv-tip-1');
+
+  const cw = (400 - 60) / N;
+  const bodyW = Math.max(3, cw * 0.7);
+  const startX = 10;
+
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const frag = document.createDocumentFragment();
+  const volFrag = document.createDocumentFragment();
+
+  data.forEach((d, i) => {
+    const x = startX + i * cw + (cw - bodyW) / 2;
+    const isUp = d.close >= d.open;
+    const cls = isUp ? 'tv-candle-up' : 'tv-candle-dn';
+    const yO = yScale(d.open), yC = yScale(d.close);
+    const yH = yScale(d.high), yL = yScale(d.low);
+    const bodyTop = Math.min(yO, yC);
+    const bodyH = Math.max(1, Math.abs(yC - yO));
+
+    const wick = document.createElementNS(svgNS, 'line');
+    wick.setAttribute('x1', x + bodyW/2); wick.setAttribute('x2', x + bodyW/2);
+    wick.setAttribute('y1', yH); wick.setAttribute('y2', yL);
+    wick.setAttribute('class', cls);
+
+    const body = document.createElementNS(svgNS, 'rect');
+    body.setAttribute('x', x); body.setAttribute('y', bodyTop);
+    body.setAttribute('width', bodyW); body.setAttribute('height', bodyH);
+    body.setAttribute('class', cls + ' tv-candle');
+    body.style.animationDelay = (i * 18) + 'ms';
+    body.dataset.idx = i;
+    frag.appendChild(wick); frag.appendChild(body);
+
+    const vMax = 3000;
+    const vh = Math.min(37, (d.vol / vMax) * 37);
+    const vr = document.createElementNS(svgNS, 'rect');
+    vr.setAttribute('x', x); vr.setAttribute('y', 195 - vh);
+    vr.setAttribute('width', bodyW); vr.setAttribute('height', vh);
+    vr.setAttribute('class', isUp ? 'tv-vol-up' : 'tv-vol-dn');
+    volFrag.appendChild(vr);
+  });
+
+  candlesG.appendChild(frag);
+  volG.appendChild(volFrag);
+
+  function fmt(v){ return Math.round(v).toLocaleString('en-US'); }
+  function priceFromY(y){ return pMax - ((y - yPad) / (yMain - 2*yPad)) * (pMax - pMin); }
+
+  hit.addEventListener('mousemove', function(e){
+    const rect = hit.getBoundingClientRect();
+    const scale = 400 / rect.width;
+    const x = (e.clientX - rect.left) * scale;
+    const idx = Math.max(0, Math.min(N-1, Math.floor((x - startX) / cw)));
+    const d = data[idx];
+    const cx = startX + idx * cw + cw/2;
+
+    cv.setAttribute('x1', cx); cv.setAttribute('x2', cx);
+    cv.classList.add('show');
+    const yMid = (yScale(d.open) + yScale(d.close)) / 2;
+    ch.setAttribute('y1', yMid); ch.setAttribute('y2', yMid);
+    ch.classList.add('show');
+
+    const isUp = d.close >= d.open;
+    const chg = ((d.close - d.open) / d.open * 100);
+    tip.innerHTML = `
+      <div style="font-weight:700;color:#d1d4dc;margin-bottom:3px;padding-bottom:3px;border-bottom:1px solid #2a2e39">${d.time} · 15m</div>
+      <div class="row"><span class="k">O</span><span class="v">${fmt(d.open)}</span></div>
+      <div class="row"><span class="k">H</span><span class="v up">${fmt(d.high)}</span></div>
+      <div class="row"><span class="k">L</span><span class="v dn">${fmt(d.low)}</span></div>
+      <div class="row"><span class="k">C</span><span class="v ${isUp?'up':'dn'}">${fmt(d.close)}</span></div>
+      <div class="row"><span class="k">Δ</span><span class="v ${isUp?'up':'dn'}">${isUp?'+':''}${chg.toFixed(2)}%</span></div>
+      <div class="row"><span class="k">Vol</span><span class="v">${fmt(d.vol)}</span></div>
+    `;
+    tip.classList.add('show');
+    const tipX = Math.min(rect.width - 170, Math.max(0, (cx / scale) + 12));
+    const tipY = Math.max(0, (yMid / scale) - 30);
+    tip.style.left = tipX + 'px';
+    tip.style.top  = tipY + 'px';
+  });
+  hit.addEventListener('mouseleave', function(){
+    cv.classList.remove('show'); ch.classList.remove('show'); tip.classList.remove('show');
+  });
+})();
+</script>
+
+<!-- ═══ DQ TAB PANEL ═══════════════════ -->
+<div id="dq-panel" style="display:none;height:100vh;overflow-y:auto;">
+  <div class="mesh-bg"></div>
+  <div class="orc-scroll">
+    <div class="orc-inner">
+      <!-- Header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-family:'Uncial Antiqua',serif;font-size:18px;color:var(--accent);letter-spacing:0.06em;">[DIFFQUANT]</span>
+          <span style="font-size:10px;color:var(--dim);letter-spacing:0.08em;">SHADOW ACCOUNT</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button onclick="fetchDQState()" class="ctrl active" style="font-size:11px;padding:0 12px;gap:5px;">↻ Refresh</button>
+          <span id="dq-updated" style="font-size:10px;color:var(--dim);">—</span>
+        </div>
+      </div>
+
+      <!-- Hero row -->
+      <div class="orc-hero">
+        <div class="orc-hero-item">
+          <div class="hero-label">DQ Equity</div>
+          <div class="hero-num" id="dq-eq" style="font-size:36px;">$10,000</div>
+        </div>
+        <div class="orc-hero-divider"></div>
+        <div class="orc-hero-item">
+          <div class="hero-label">Total Trades</div>
+          <div class="hero-num" id="dq-tr" style="font-size:36px;">0</div>
+        </div>
+        <div class="orc-hero-divider"></div>
+        <div class="orc-hero-item">
+          <div class="hero-label">Consec Losses</div>
+          <div class="hero-num" id="dq-sk" style="font-size:36px;">0</div>
+        </div>
+        <div class="orc-hero-divider"></div>
+        <div class="orc-hero-item">
+          <div class="hero-label">Circuit Breaker</div>
+          <div class="hero-num" id="dq-cb2" style="font-size:24px;color:var(--long);">✅ LIVE</div>
+        </div>
+      </div>
+
+      <!-- Two-column grid -->
+      <div class="diag-grid">
+        <!-- Open Positions -->
+        <div class="card-static" style="padding:16px 20px;">
+          <div class="panel-heading">📊 Open Positions</div>
+          <div id="dq-pos2" style="font-size:12px;color:var(--dim);line-height:1.9;">No open positions</div>
+        </div>
+
+        <!-- Model Info -->
+        <div class="card-static" style="padding:16px 20px;">
+          <div class="panel-heading">🧠 Model Info</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.65);line-height:1.9;">
+            <div><span style="color:var(--dim);">Policy:</span> <span class="long-col">BTC-only</span></div>
+            <div><span style="color:var(--dim);">Data:</span> <span style="color:#fafafa;">15-min candles</span></div>
+            <div><span style="color:var(--dim);">Features:</span> <span style="color:#fafafa;">29-dim (RSI, Bollinger, Momentum)</span></div>
+            <div><span style="color:var(--dim);">Status:</span> <span id="dq-status-badge" style="color:var(--long);">● Shadow trading</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trade History -->
+      <div class="card-static" style="padding:16px 20px;">
+        <div class="panel-heading">Trade History</div>
+        <table class="data-table" style="width:100%;">
+          <thead><tr><th>Coin</th><th>Side</th><th>Size</th><th>Entry</th><th>PnL</th><th>Time</th></tr></thead>
+          <tbody id="dq-trade-body">
+            <tr><td colspan="6" style="text-align:center;color:var(--dim);padding:24px;">No trades yet — shadow engine starting up</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Tab switching
+function switchDevTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  const mainShell = document.querySelector('.shell');
+  const dqPanel = document.getElementById('dq-panel');
+  if (name === 'dq') {
+    mainShell.style.display = 'none';
+    dqPanel.style.display = '';
+    document.getElementById('tab-dq').classList.add('on');
+    fetchDQState();
+  } else {
+    mainShell.style.display = '';
+    dqPanel.style.display = 'none';
+  }
+}
+
+// DQ fetch
+async function fetchDQState() {
+  try {
+    const d = await (await fetch('/dq/state')).json();
+    document.getElementById('dq-eq').textContent = d.equity != null ? '$' + Number(d.equity).toLocaleString(undefined,{minimumFractionDigits:2}) : '—';
+    document.getElementById('dq-tr').textContent = d.total_trades != null ? d.total_trades : '—';
+    const cb = document.getElementById('dq-cb2');
+    if (d.cb_paused) { cb.textContent = '⛔ PAUSED'; cb.style.color = 'var(--short)'; }
+    else { cb.textContent = '✅ LIVE'; cb.style.color = 'var(--long)'; }
+    document.getElementById('dq-sk').textContent = d.consec_losses != null ? d.consec_losses : '—';
+    const posEl = document.getElementById('dq-pos2');
+    if (d.positions && d.positions.length > 0) {
+      posEl.innerHTML = d.positions.map(p =>
+        '<div style="display:flex;justify-content:space-between;padding:4px 0;">' +
+          '<span>' + (p.coin || '—') + '</span>' +
+          '<span class="' + (p.side === 'buy' || p.side === 'LONG' ? 'pos' : 'neg') + '">' + (p.side || '—') + '</span>' +
+          '<span>' + (p.size != null ? Number(p.size).toFixed(4) : '—') + '</span>' +
+          '<span class="' + (p.pnl >= 0 ? 'pos' : 'neg') + '">' + (p.pnl != null ? '$' + Number(p.pnl).toFixed(2) : '—') + '</span>' +
+        '</div>'
+      ).join('');
+    } else { posEl.textContent = 'No open positions'; }
+  } catch(e) { console.error('DQ fetch error:', e); }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+ts,close_ts,coin,direction,entry,exit,pnl,pnl_pct,reason,confidence,win,partial
+2026-06-29T17:02:15.519422+00:00Z,2026-06-29T17:02:15.520111+00:00Z,SOL,LONG,73.4837,74.1949,85.3297,0.7668,take_profit,0.762,1,

@@ -1,0 +1,32 @@
+{
+  "authority_level": 2,
+  "training_script": "training/train.py",
+  "fetch_script": "training/fetch_data.py",
+  "llm_model": "qwen2.5:7b",
+  "llm_fallback": "mistral:latest",
+  "llm_provider": "ollama",
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "seed": 42,
+  "bootstrap_threshold": 0.55,
+  "min_trades": 50,
+  "min_days": 14,
+  "cooldown_days": 7,
+  "enabled": true,
+  "param_bounds": {
+    "go_conf": [0.60, 0.85],
+    "cooldown_min": [1, 60],
+    "vol_threshold": [0.0001, 0.002],
+    "funding_threshold": [5e-06, 5e-05],
+    "htf_tailwind": [1.0, 1.5],
+    "htf_headwind": [0.3, 0.8],
+    "RL_LONG_BIAS": [0.5, 1.5],
+    "RL_SHORT_BIAS": [0.5, 1.5],
+    "RL_ABSOLUTE_MIN_PROBABILITY": [0.2, 0.6],
+    "oppose_min_conf": [0.60, 0.82],
+    "profit_guard_pct": [0.002, 0.008],
+    "target_win_rate": [0.55, 0.78],
+    "overseer_tuning_cooldown_min": [10, 180],
+    "overseer_min_evidence": [1, 5]
+  }
+}

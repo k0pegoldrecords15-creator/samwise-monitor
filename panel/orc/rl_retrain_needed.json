@@ -1,0 +1,9 @@
+{
+  "ts": 1782780322.0625439,
+  "human_ts": "2026-06-30T00:45:21Z",
+  "coins": [
+    "ETH"
+  ],
+  "reason": "policy collapsed",
+  "triggered_by": "overseer"
+}

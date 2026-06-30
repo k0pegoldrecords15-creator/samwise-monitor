@@ -1,0 +1,26 @@
+{
+  "ts": 1782701851.897237,
+  "human_ts": "2026-06-29T02:57:31Z",
+  "triggered_by": {
+    "ts": 1782700018.7996528,
+    "human_ts": "2026-06-29T02:26:54Z",
+    "coins": [
+      "BTC"
+    ],
+    "reason": "policy collapsed",
+    "triggered_by": "overseer"
+  },
+  "results": [
+    {
+      "coin": "BTC",
+      "success": true,
+      "elapsed_s": 1833.0,
+      "error": null,
+      "evidence": true
+    }
+  ],
+  "coins_succeeded": [
+    "BTC"
+  ],
+  "coins_failed": []
+}

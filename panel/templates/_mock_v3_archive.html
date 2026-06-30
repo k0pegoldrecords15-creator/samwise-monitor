@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Samwise SAM-tab Mock · v3</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=IM+Fell+English+SC&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--accent:#80009D;--long:#00d4a0;--short:#f43f5e;--wait:#f59e0b;--dim:#71717a;--border:rgba(255,255,255,0.06);--r:0.75rem;--scan-opacity:0.018;--pnl-glow:rgba(0,212,160,0.4);--pnl-glow-hot:rgba(0,212,160,0.85)}
+    /* ── Animations ────────────────────────────────── */
+    @keyframes pnl-pulse{0%{text-shadow:0 0 8px var(--pnl-glow)}30%{text-shadow:0 0 24px var(--pnl-glow-hot)}100%{text-shadow:0 0 8px var(--pnl-glow)}}
+    @keyframes breathe{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+    @keyframes shimmer-tag{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+    @keyframes scanline{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+    .pnl-pulse{animation:pnl-pulse 0.7s ease-out}
+    .breathe-dot{animation:breathe 2s ease-in-out infinite}
+    .vlong-tag{background:linear-gradient(90deg,rgba(0,212,160,0.18),rgba(0,212,160,0.08),rgba(0,212,160,0.18));background-size:200% 100%;animation:shimmer-tag 3s linear infinite}
+    .vshort-tag{background:linear-gradient(90deg,rgba(244,63,94,0.18),rgba(244,63,94,0.08),rgba(244,63,94,0.18));background-size:200% 100%;animation:shimmer-tag 3s linear infinite}
+    /* ── Scanline overlays on charts ───────────────── */
+    .chart-svg{position:relative}
+    .chart-svg::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:4px;background:repeating-linear-gradient(0deg,rgba(255,255,255,var(--scan-opacity)) 0px,rgba(255,255,255,var(--scan-opacity)) 1px,transparent 1px,transparent 3px);z-index:2}
+    .chart-svg::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(0,212,160,0.08) 50%,transparent 100%);animation:scanline 8s linear infinite;z-index:1}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{min-height:100%;background:#000;color:#fafafa;font-family:'Inter',system-ui,sans-serif;font-size:13px}
+    .mesh{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 40% at 20% 20%,rgba(128,0,157,0.08) 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 80% 80%,rgba(88,86,214,0.05) 0%,transparent 70%);}
+    body>*{position:relative;z-index:1}
+    .card{background:#0c0c10;border:1px solid var(--border);border-radius:8px;padding:11px}
+    .card.hot{border-color:rgba(0,212,160,0.3);background:linear-gradient(135deg,#0c0c10 0%,rgba(0,212,160,0.04) 100%)}
+    .card.alert{border-color:rgba(244,63,94,0.4);background:linear-gradient(135deg,#0c0c10 0%,rgba(244,63,94,0.06) 100%)}
+    .lbl{font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--dim)}
+    .tiny{font-size:8px;color:var(--dim);letter-spacing:0.06em;text-transform:uppercase}
+    .num{font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace}
+    /* Labels (non-numeric) drop monospace — Inter reads cleaner, lets Mono numbers pop */
+    .pos{color:var(--long)}
+    .neg{color:var(--short)}
+    .neu{color:var(--wait)}
+    .mono{font-family:'JetBrains Mono',monospace}
+    .bar{height:4px;background:rgba(255,255,255,0.05);border-radius:2px;overflow:hidden;width:100%}
+    .bar>i{display:block;height:4px;border-radius:2px}
+    .row{display:flex;justify-content:space-between;align-items:center}
+    .row.gap{gap:6px}
+
+    /* ── Shell ─────────────────────────────────────── */
+    .shell{max-width:1620px;margin:0 auto;padding:14px;display:grid;grid-template-columns:300px 1fr 360px;gap:12px;align-items:start}
+    .col{display:flex;flex-direction:column;gap:10px}
+
+    /* ── Header ────────────────────────────────────── */
+    header{background:rgba(0,0,0,0.85);border-bottom:1px solid var(--border);padding:8px 18px;display:flex;align-items:center;gap:12px}
+    .brand{font-family:'Uncial Antiqua',serif;font-size:14px;color:var(--accent);letter-spacing:0.06em}
+    .tabs{display:flex;gap:2px;background:rgba(255,255,255,0.04);padding:3px;border-radius:6px;border:1px solid var(--border)}
+    .tab{background:transparent;color:var(--dim);border:0;padding:4px 11px;border-radius:4px;font-size:11px;cursor:pointer;letter-spacing:0.03em}
+    .tab.on{background:rgba(128,0,157,0.12);color:var(--accent);font-weight:600}
+    .ticker{flex:1;font-size:11px;color:var(--dim);font-family:'JetBrains Mono',monospace;overflow:hidden;white-space:nowrap}
+    .ticker .up{color:var(--long)} .ticker .dn{color:var(--short)} .ticker .fl{color:var(--wait)}
+    .clock{font-family:'Inter',sans-serif;font-size:11px;color:rgba(255,255,255,0.55)}
+    .bal{border:1px solid rgba(0,212,160,0.3);background:rgba(0,212,160,0.05);padding:3px 10px;border-radius:6px;text-align:right;min-width:90px}
+    .bal .v{font-size:14px;font-weight:700;color:var(--long);font-family:'JetBrains Mono',monospace;text-shadow:0 0 10px rgba(0,212,160,0.4);line-height:1.1}
+    .bal .k{font-size:8px;color:rgba(0,212,160,0.55);letter-spacing:0.12em}
+
+    /* ── In-trade banner ───────────────────────────── */
+    .banner{margin:0 14px 10px;display:flex;align-items:center;gap:14px;padding:10px 16px;border:1px solid rgba(0,212,160,0.4);background:rgba(0,212,160,0.06);border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:12px;box-shadow:0 0 20px rgba(0,212,160,0.08)}
+    .banner .sym{font-family:'IM Fell English SC',serif;font-size:15px;color:#fafafa}
+    .banner .side{font-weight:700;color:var(--long);letter-spacing:0.1em;font-size:12px}
+    .banner .pnl{font-weight:700;color:var(--long);font-size:22px;text-shadow:0 0 14px rgba(0,212,160,0.5);margin-left:auto}
+    .banner .meta{color:var(--dim);font-size:11px}
+    .banner .sep{color:var(--dim);opacity:0.5}
+
+    /* ── Coin rail ─────────────────────────────────── */
+    .coin-mini{padding:9px 11px;display:flex;flex-direction:column;gap:4px;cursor:pointer;border-left:3px solid transparent;border-radius:4px}
+    .coin-mini.active{background:rgba(128,0,157,0.08);border-left-color:var(--accent)}
+    .coin-mini.long{border-left-color:var(--long)}
+    .coin-mini.short{border-left-color:var(--short)}
+    .coin-mini.wait{border-left-color:var(--dim)}
+    .cm-row{display:flex;justify-content:space-between;align-items:baseline}
+    .cm-name{font-family:'IM Fell English SC',serif;font-size:13px}
+    .cm-v{font-size:9px;font-weight:700;letter-spacing:0.1em;padding:2px 5px;border-radius:3px}
+    .cm-v.long{background:rgba(0,212,160,0.15);color:var(--long)}
+    .cm-v.short{background:rgba(244,63,94,0.15);color:var(--short)}
+    .cm-v.wait{background:rgba(245,158,11,0.1);color:var(--wait)}
+    .cm-price{font-size:14px;font-weight:600;font-family:'JetBrains Mono',monospace}
+    .cm-conf{font-size:10px;color:var(--dim)}
+
+    /* ── Hero ──────────────────────────────────────── */
+    .hero{padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(135deg,#0c0c10 0%,rgba(128,0,157,0.07) 100%);border-color:rgba(128,0,157,0.35)}
+    .hero-row1{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+    .hero-sym{font-family:'IM Fell English SC',serif;font-size:20px}
+    .hero-price{font-size:36px;font-weight:500;line-height:1;font-family:'JetBrains Mono',monospace;letter-spacing:-0.025em}
+    .hero-chg{font-size:12px;font-weight:600}
+    .hero-v{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:5px;font-size:11px;font-weight:700;letter-spacing:0.08em;background:rgba(0,212,160,0.14);color:var(--long);border:1px solid rgba(0,212,160,0.35)}
+    .hero-conf{font-size:24px;font-weight:600;color:var(--long);font-family:'JetBrains Mono',monospace;line-height:1}
+    .hero-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding-top:9px;border-top:1px solid var(--border)}
+    .hcell{display:flex;flex-direction:column;gap:3px}
+    .hcell .v{font-size:12px;font-weight:600;font-family:'JetBrains Mono',monospace}
+
+    /* ── Chart row ─────────────────────────────────── */
+    .chart-row{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+    .chart-box{display:flex;flex-direction:column;gap:6px}
+    .chart-svg{width:100%;height:170px;display:block;background:rgba(0,0,0,0.3);border-radius:4px;border:1px solid var(--border)}
+
+    /* ── Trade call ────────────────────────────────── */
+    .tc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px}
+    .tc-cell{padding:10px 6px;border-radius:6px;text-align:center;border:1px solid var(--border)}
+    .tc-cell.entry{background:rgba(255,255,255,0.03)}
+    .tc-cell.sl{background:rgba(244,63,94,0.07);border-color:rgba(244,63,94,0.25)}
+    .tc-cell.tp{background:rgba(0,212,160,0.07);border-color:rgba(0,212,160,0.25)}
+    .tc-lbl{font-size:9px;letter-spacing:0.1em;color:var(--dim);margin-bottom:4px}
+    .tc-val{font-size:17px;font-weight:700;font-family:'JetBrains Mono',monospace}
+
+    /* ── Sam read ──────────────────────────────────── */
+    .sam{font-size:12px;line-height:1.55;color:rgba(255,255,255,0.82);font-style:italic;padding:11px 13px;border-left:3px solid var(--accent);background:rgba(128,0,157,0.05);border-radius:0 6px 6px 0}
+
+    /* ── Pressure grid ─────────────────────────────── */
+    .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .pgrid .hcell .v{font-size:11px}
+
+    /* ── Right column: Place Trade ─────────────────── */
+    .place{display:flex;flex-direction:column;gap:8px}
+    .place label{font-size:9px;letter-spacing:0.08em;color:var(--dim);text-transform:uppercase;display:block;margin-bottom:3px}
+    .place select,.place input{background:#000;border:1px solid var(--border);color:#fafafa;padding:6px 8px;border-radius:5px;font-size:12px;font-family:'JetBrains Mono',monospace;width:100%}
+    .side-tog{display:flex;border:1px solid var(--border);border-radius:5px;overflow:hidden}
+    .side-tog button{flex:1;background:transparent;border:0;color:var(--dim);padding:6px;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0.08em;font-family:inherit}
+    .side-tog button.long.active{background:var(--long);color:#052e16}
+    .side-tog button.short.active{background:var(--short);color:#2d0a0a}
+    .submit{padding:9px;background:linear-gradient(135deg,var(--accent) 0%,#5b0072 100%);border:0;color:#fff;font-weight:700;border-radius:6px;cursor:pointer;font-size:12px;letter-spacing:0.08em;font-family:inherit;box-shadow:0 4px 14px rgba(128,0,157,0.3)}
+    .submit:hover{filter:brightness(1.15)}
+
+    /* ── Open position ─────────────────────────────── */
+    .pos-card{padding:11px;display:flex;flex-direction:column;gap:4px;border-color:rgba(0,212,160,0.35);background:linear-gradient(135deg,rgba(0,212,160,0.06) 0%,#0c0c10 100%)}
+    .pos-card .pnl{font-size:36px;font-weight:600;color:var(--long);text-shadow:0 0 18px rgba(0,212,160,0.55);font-family:'JetBrains Mono',monospace;line-height:1;letter-spacing:-0.02em}
+    .pos-card .meta{font-size:10px;color:var(--dim);display:flex;justify-content:space-between}
+    .pos-card .actions{display:flex;gap:5px;margin-top:5px}
+    .pos-card .actions button{flex:1;padding:5px;font-size:10px;font-weight:700;border:1px solid var(--border);background:transparent;color:var(--dim);border-radius:4px;cursor:pointer;letter-spacing:0.08em;font-family:inherit}
+    .pos-card .actions .close:hover{background:rgba(244,63,94,0.12);color:var(--short);border-color:rgba(244,63,94,0.35)}
+    .pos-card .actions .trail:hover{background:rgba(245,158,11,0.12);color:var(--wait);border-color:rgba(245,158,11,0.35)}
+
+    /* ── Liquidation heatmap ───────────────────────── */
+    .liq{display:flex;flex-direction:column;gap:2px;font-family:'JetBrains Mono',monospace;font-size:10px}
+    .liq-row{display:grid;grid-template-columns:50px 1fr 50px;gap:6px;align-items:center;padding:2px 0;position:relative}
+    .liq-bar{height:10px;border-radius:2px;position:relative}
+    .liq-bar.long{background:linear-gradient(90deg,transparent,rgba(244,63,94,0.5));justify-self:start}
+    .liq-bar.short{background:linear-gradient(90deg,rgba(0,212,160,0.5),transparent);justify-self:end}
+    .liq-price{color:var(--dim);font-weight:600}
+    .liq-size{color:var(--dim);font-size:9px;text-align:right}
+    .liq-now{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed rgba(0,212,160,0.4);border-bottom:1px dashed rgba(0,212,160,0.4);margin:3px 0;color:var(--long);font-weight:700}
+    .liq-now::before{content:'◆'}
+
+    /* ── Volume profile ────────────────────────────── */
+    .vp{display:flex;flex-direction:column;gap:2px;font-family:'JetBrains Mono',monospace;font-size:10px}
+    .vp-row{display:grid;grid-template-columns:50px 1fr 40px;gap:6px;align-items:center;padding:2px 0}
+    .vp-bar{height:9px;background:rgba(88,86,214,0.5);border-radius:1px}
+    .vp-price{color:var(--dim);font-weight:600}
+    .vp-vol{color:var(--dim);font-size:9px;text-align:right}
+    .vp-row.poc .vp-bar{background:rgba(0,212,160,0.7)}
+    .vp-row.poc .vp-price{color:var(--long);font-weight:700}
+    .vp-row.vah .vp-price,.vp-row.val .vp-price{color:var(--wait);font-weight:700}
+    .vp-tag{font-size:8px;padding:1px 4px;border-radius:2px;background:rgba(245,158,11,0.15);color:var(--wait);letter-spacing:0.06em;margin-left:4px}
+
+    /* ── CVD Divergence alert ──────────────────────── */
+    .divergence{padding:11px;display:flex;flex-direction:column;gap:7px}
+    .div-tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:0.1em;padding:3px 8px;border-radius:4px;width:fit-content}
+    .div-tag.warn{background:rgba(245,158,11,0.15);color:var(--wait);border:1px solid rgba(245,158,11,0.35)}
+    .div-tag.ok{background:rgba(0,212,160,0.12);color:var(--long);border:1px solid rgba(0,212,160,0.3)}
+    .div-tag.bad{background:rgba(244,63,94,0.15);color:var(--short);border:1px solid rgba(244,63,94,0.35)}
+    .div-note{font-size:11px;color:rgba(255,255,255,0.7);line-height:1.45}
+
+    /* ── OI + Funding histogram ────────────────────── */
+    .oif{display:flex;flex-direction:column;gap:5px}
+    .oif-row{font-size:10px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+    .oif-num{font-family:'JetBrains Mono',monospace;color:#fafafa;font-weight:600}
+
+    /* ── Key levels ────────────────────────────────── */
+    .keys{display:flex;flex-direction:column;gap:5px;font-size:11px}
+    .keys .row{padding:4px 0;border-bottom:1px solid var(--border)}
+    .keys .row:last-child{border-bottom:0}
+    .keys .k{color:var(--dim);font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-family:'Inter',sans-serif;font-weight:500}
+    .keys .v{font-family:'JetBrains Mono',monospace;font-weight:600}
+
+    /* ── News ──────────────────────────────────────── */
+    .news{display:flex;flex-direction:column;gap:5px;font-size:11px}
+    .news .n{padding:5px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
+    .news .n:last-child{border-bottom:0}
+    .news .src{font-size:9px;color:var(--dim);letter-spacing:0.1em;text-transform:uppercase;font-family:'Inter',sans-serif;font-weight:600}
+    .news .ttl{color:rgba(255,255,255,0.85);line-height:1.35}
+
+    /* ── Pressure detail ───────────────────────────── */
+    .pd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .pd .c{display:flex;flex-direction:column;gap:3px}
+
+    /* ── Mock tag ──────────────────────────────────── */
+    .mock-tag{position:fixed;bottom:10px;right:10px;background:rgba(128,0,157,0.25);border:1px solid var(--accent);color:#fff;font-size:10px;padding:5px 10px;border-radius:100px;letter-spacing:0.1em;font-weight:600;z-index:99}
+    .mock-tag a{color:#fff;text-decoration:none}
+  </style>
+</head>
+<body>
+<div class="mesh"></div>
+
+<!-- ═══ HEADER ═══════════════════════════════════════════════════════ -->
+<header>
+  <div class="brand">[Samwise].V2</div>
+  <div class="tabs">
+    <button class="tab on">[SAM]</button>
+    <button class="tab">[O.R.C]</button>
+    <button class="tab">[RL]</button>
+    <button class="tab">💬 Chat</button>
+  </div>
+  <div class="ticker">
+    <span class="up">BTC 65,432 ▲0.64%</span> &nbsp;·&nbsp;
+    <span class="fl">ETH 3,420 ▬0.12%</span> &nbsp;·&nbsp;
+    <span class="dn">SOL 148.20 ▼0.31%</span> &nbsp;·&nbsp;
+    <span>Funding <span class="up">+0.0125%</span></span> &nbsp;·&nbsp;
+    <span>OI <span class="up">$24.1B ▲2.3%</span></span> &nbsp;·&nbsp;
+    <span>F&amp;G <span class="neu">71</span></span>
+  </div>
+  <div class="clock">01:24:37 NZ</div>
+  <div class="bal">
+    <div class="v">$63.18</div>
+    <div class="k">HL BALANCE</div>
+  </div>
+</header>
+
+<!-- ═══ IN-TRADE BANNER ═══════════════════════════════════════════════ -->
+<div class="banner">
+  <span class="breathe-dot" style="width:8px;height:8px;border-radius:50%;background:var(--long);box-shadow:0 0 8px var(--long);flex-shrink:0"></span>
+  <span class="sym">BTC/USD</span>
+  <span class="sep">·</span>
+  <span class="side">▲ LONG</span>
+  <span class="sep">·</span>
+  <span>Entry <span class="num" style="color:#fafafa">65,218.40</span></span>
+  <span class="sep">·</span>
+  <span>Size <span class="num" style="color:#fafafa">0.00115 BTC</span></span>
+  <span class="sep">·</span>
+  <span class="meta">5x lev</span>
+  <span class="pnl pnl-pulse">+$4.20 (+0.64%)</span>
+  <span class="meta">12m in trade</span>
+</div>
+
+<!-- ═══ 3-COLUMN SHELL ═══════════════════════════════════════════════ -->
+<div class="shell">
+
+  <!-- ─── LEFT RAIL · low velocity ─────────────────── -->
+  <div class="col">
+
+    <!-- Coin Rail -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:8px">Coin Rail · focus BTC</div>
+      <div class="coin-mini active long">
+        <div class="cm-row"><span class="cm-name">BTC/USD</span><span class="cm-v long">LONG</span></div>
+        <div class="cm-row"><span class="cm-price">$65,432.10</span><span class="cm-conf">72% · RL ▲</span></div>
+        <svg viewBox="0 0 100 12" style="height:10px;width:100%"><polyline points="0,9 10,8 20,10 30,7 40,6 50,4 60,5 70,3 80,2 90,1 100,0.5" fill="none" stroke="#00d4a0" stroke-width="1.2"/></svg>
+      </div>
+      <div class="coin-mini wait" style="margin-top:4px">
+        <div class="cm-row"><span class="cm-name">ETH/USD</span><span class="cm-v wait">WAIT</span></div>
+        <div class="cm-row"><span class="cm-price">$3,420.55</span><span class="cm-conf">44%</span></div>
+        <svg viewBox="0 0 100 12" style="height:10px;width:100%"><polyline points="0,6 10,5 20,7 30,6 40,5 50,6 60,7 70,6 80,5 90,6 100,6" fill="none" stroke="#f59e0b" stroke-width="1.2"/></svg>
+      </div>
+      <div class="coin-mini short" style="margin-top:4px">
+        <div class="cm-row"><span class="cm-name">SOL/USD</span><span class="cm-v short">SHORT</span></div>
+        <div class="cm-row"><span class="cm-price">$148.20</span><span class="cm-conf">61%</span></div>
+        <svg viewBox="0 0 100 12" style="height:10px;width:100%"><polyline points="0,2 10,3 20,4 30,6 40,7 50,8 60,9 70,10 80,11 90,10 100,11" fill="none" stroke="#f43f5e" stroke-width="1.2"/></svg>
+      </div>
+    </div>
+
+    <!-- Liquidation Heatmap -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:7px">💥 Liquidation Heatmap · BTC</div>
+      <div class="liq">
+        <div class="liq-row"><span class="liq-price">66,500</span><div class="liq-bar long" style="width:78%;opacity:0.75"></div><span class="liq-size">1.2K</span></div>
+        <div class="liq-row"><span class="liq-price">66,200</span><div class="liq-bar long" style="width:62%;opacity:0.6"></div><span class="liq-size">850</span></div>
+        <div class="liq-row"><span class="liq-price">66,000</span><div class="liq-bar long" style="width:88%;opacity:1"></div><span class="liq-size">1.4K 🔥</span></div>
+        <div class="liq-row"><span class="liq-price">65,800</span><div class="liq-bar long" style="width:38%;opacity:0.35"></div><span class="liq-size">420</span></div>
+        <div class="liq-row"><span class="liq-price">65,600</span><div class="liq-bar long" style="width:30%;opacity:0.3"></div><span class="liq-size">310</span></div>
+        <div class="liq-now"><span>65,432 NOW</span><span style="margin-left:auto;font-size:9px;color:var(--dim);font-weight:400">↑ longs above · ↓ shorts below</span></div>
+        <div class="liq-row"><span class="liq-price">65,200</span><div class="liq-bar short" style="width:55%;opacity:0.55"></div><span class="liq-size">680 🔥</span></div>
+        <div class="liq-row"><span class="liq-price">65,000</span><div class="liq-bar short" style="width:82%;opacity:0.95"></div><span class="liq-size">1.1K 🔥</span></div>
+        <div class="liq-row"><span class="liq-price">64,800</span><div class="liq-bar short" style="width:48%;opacity:0.45"></div><span class="liq-size">540</span></div>
+        <div class="liq-row"><span class="liq-price">64,500</span><div class="liq-bar short" style="width:32%;opacity:0.3"></div><span class="liq-size">360</span></div>
+      </div>
+      <div style="margin-top:7px;padding-top:6px;border-top:1px solid var(--border);font-size:10px;color:var(--dim);line-height:1.4">
+        <span class="pos">Target 66,000</span> (long liq) · <span class="neg">Trap 65,000</span> (short liq)
+      </div>
+    </div>
+
+    <!-- Volume Profile -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:7px">📊 Volume Profile · BTC 24h</div>
+      <div class="vp">
+        <div class="vp-row vah"><span class="vp-price">66,200</span><div class="vp-bar" style="width:65%;opacity:0.55"></div><span class="vp-vol">1.2K <span class="vp-tag">VAH</span></span></div>
+        <div class="vp-row"><span class="vp-price">66,000</span><div class="vp-bar" style="width:82%;opacity:0.75"></div><span class="vp-vol">1.5K</span></div>
+        <div class="vp-row poc"><span class="vp-price">65,800</span><div class="vp-bar" style="width:100%;opacity:1"></div><span class="vp-vol">1.9K <span class="vp-tag" style="background:rgba(0,212,160,0.2);color:var(--long)">POC</span></span></div>
+        <div class="vp-row"><span class="vp-price">65,600</span><div class="vp-bar" style="width:55%;opacity:0.5"></div><span class="vp-vol">980</span></div>
+        <div class="vp-row"><span class="vp-price">65,400</span><div class="vp-bar" style="width:72%;opacity:0.65"></div><span class="vp-vol">1.3K</span></div>
+        <div class="vp-row"><span class="vp-price">65,200</span><div class="vp-bar" style="width:48%;opacity:0.45"></div><span class="vp-vol">860</span></div>
+        <div class="vp-row val"><span class="vp-price">65,000</span><div class="vp-bar" style="width:78%;opacity:0.7"></div><span class="vp-vol">1.4K <span class="vp-tag">VAL</span></span></div>
+      </div>
+      <div style="margin-top:7px;font-size:10px;color:var(--dim);line-height:1.4">
+        Price in <span class="pos">value area</span> · POC above = bullish bias
+      </div>
+    </div>
+
+    <!-- News Feed -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">📰 News · 3 fresh</div>
+      <div class="news">
+        <div class="n"><span class="src">CoinDesk · 8m</span><span class="ttl">BTC ETF inflows hit $243M Tue, largest since Mar</span></div>
+        <div class="n"><span class="src">The Block · 24m</span><span class="ttl">Hyperliquid adds 3 new perp markets, $1.2B OI</span></div>
+        <div class="n"><span class="src">Bloomberg · 1h</span><span class="ttl">Fed minutes signal patient stance on rate cuts</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── CENTER · decision ────────────────────────── -->
+  <div class="col">
+
+    <!-- Hero -->
+    <div class="card hero">
+      <div class="hero-row1">
+        <div>
+          <div class="hero-sym">BTC/USD</div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-top:4px">
+            <div class="hero-price">$65,432.10</div>
+            <div class="hero-chg pos">▲ +0.64%</div>
+          </div>
+          <div style="font-size:10px;color:var(--dim);margin-top:4px;font-family:'JetBrains Mono',monospace">
+            24h vol $2.8B · 24h range 64,812 – 65,890
+          </div>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <span class="hero-v vlong-tag">▲ LONG</span>
+          <div style="text-align:right">
+            <div class="lbl" style="margin-bottom:2px">Confidence</div>
+            <div class="hero-conf">72<span style="font-size:14px;color:var(--dim)">%</span></div>
+          </div>
+          <div style="text-align:right">
+            <div class="lbl" style="margin-bottom:2px">RL Read</div>
+            <div style="font-size:18px;font-weight:700;color:var(--long)">▲ HOLD</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-strip">
+        <div class="hcell"><div class="lbl">OB Imbal</div><div class="v pos">+0.34</div><div class="bar"><i style="width:67%;background:var(--long)"></i></div></div>
+        <div class="hcell"><div class="lbl">CVD</div><div class="v pos">+12.4M</div><div class="bar"><i style="width:74%;background:var(--long)"></i></div></div>
+        <div class="hcell"><div class="lbl">Funding</div><div class="v neu">+0.01%</div><div class="bar"><i style="width:50%;background:var(--wait)"></i></div></div>
+        <div class="hcell"><div class="lbl">OI Δ</div><div class="v pos">▲ 2.3%</div><div class="bar"><i style="width:62%;background:var(--long)"></i></div></div>
+        <div class="hcell"><div class="lbl">Whale Δ</div><div class="v pos">+2.1M</div><div class="bar"><i style="width:58%;background:var(--long)"></i></div></div>
+        <div class="hcell"><div class="lbl">HTF 4h</div><div class="v pos">▲ aligned</div><div class="bar"><i style="width:71%;background:var(--long)"></i></div></div>
+      </div>
+    </div>
+
+    <!-- Chart row: Price chart + OI/Funding -->
+    <div class="chart-row">
+      <!-- Mini price chart with AVWAP line -->
+      <div class="card chart-box">
+        <div class="row">
+          <div class="lbl">Price · Anchored VWAP · CVD</div>
+          <div style="font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace">15m · last 4h</div>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 400 170" preserveAspectRatio="none">
+          <!-- grid -->
+          <line x1="0" y1="40" x2="400" y2="40" stroke="rgba(255,255,255,0.04)" stroke-dasharray="2 4"/>
+          <line x1="0" y1="85" x2="400" y2="85" stroke="rgba(255,255,255,0.06)" stroke-dasharray="2 4"/>
+          <line x1="0" y1="130" x2="400" y2="130" stroke="rgba(255,255,255,0.04)" stroke-dasharray="2 4"/>
+          <!-- POC zone -->
+          <rect x="0" y="50" width="400" height="20" fill="rgba(0,212,160,0.06)"/>
+          <text x="6" y="62" fill="#00d4a0" font-size="9" font-family="JetBrains Mono" opacity="0.7">POC 65,800</text>
+          <!-- AVWAP anchored line -->
+          <line x1="0" y1="95" x2="400" y2="95" stroke="#5856D6" stroke-width="1.2" stroke-dasharray="6 3" opacity="0.85"/>
+          <text x="6" y="92" fill="#5856D6" font-size="9" font-family="JetBrains Mono" font-weight="600">AVWAP 65,320</text>
+          <!-- VAL -->
+          <line x1="0" y1="148" x2="400" y2="148" stroke="#f59e0b" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.5"/>
+          <text x="6" y="160" fill="#f59e0b" font-size="8" font-family="JetBrains Mono" opacity="0.7">VAL 65,000</text>
+          <!-- VAH -->
+          <line x1="0" y1="20" x2="400" y2="20" stroke="#f59e0b" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.5"/>
+          <text x="6" y="14" fill="#f59e0b" font-size="8" font-family="JetBrains Mono" opacity="0.7">VAH 66,200</text>
+          <!-- CVD bars (bottom) -->
+          <g opacity="0.7">
+            <rect x="10"  y="155" width="6" height="10" fill="#00d4a0"/>
+            <rect x="22"  y="150" width="6" height="15" fill="#00d4a0"/>
+            <rect x="34"  y="152" width="6" height="13" fill="#00d4a0"/>
+            <rect x="46"  y="148" width="6" height="17" fill="#00d4a0"/>
+            <rect x="58"  y="145" width="6" height="20" fill="#00d4a0"/>
+            <rect x="70"  y="150" width="6" height="15" fill="#00d4a0"/>
+            <rect x="82"  y="155" width="6" height="10" fill="#f43f5e"/>
+            <rect x="94"  y="158" width="6" height="7" fill="#f43f5e"/>
+            <rect x="106" y="152" width="6" height="13" fill="#00d4a0"/>
+            <rect x="118" y="148" width="6" height="17" fill="#00d4a0"/>
+            <rect x="130" y="144" width="6" height="21" fill="#00d4a0"/>
+            <rect x="142" y="140" width="6" height="25" fill="#00d4a0"/>
+            <rect x="154" y="143" width="6" height="22" fill="#00d4a0"/>
+            <rect x="166" y="138" width="6" height="27" fill="#00d4a0"/>
+            <rect x="178" y="135" width="6" height="30" fill="#00d4a0"/>
+            <rect x="190" y="140" width="6" height="25" fill="#00d4a0"/>
+            <rect x="202" y="145" width="6" height="20" fill="#00d4a0"/>
+            <rect x="214" y="148" width="6" height="17" fill="#00d4a0"/>
+            <rect x="226" y="152" width="6" height="13" fill="#00d4a0"/>
+            <rect x="238" y="150" width="6" height="15" fill="#00d4a0"/>
+            <rect x="250" y="146" width="6" height="19" fill="#00d4a0"/>
+            <rect x="262" y="142" width="6" height="23" fill="#00d4a0"/>
+            <rect x="274" y="138" width="6" height="27" fill="#00d4a0"/>
+            <rect x="286" y="135" width="6" height="30" fill="#00d4a0"/>
+            <rect x="298" y="132" width="6" height="33" fill="#00d4a0"/>
+            <rect x="310" y="128" width="6" height="37" fill="#00d4a0"/>
+            <rect x="322" y="125" width="6" height="40" fill="#00d4a0"/>
+            <rect x="334" y="122" width="6" height="43" fill="#00d4a0"/>
+            <rect x="346" y="118" width="6" height="47" fill="#00d4a0"/>
+            <rect x="358" y="115" width="6" height="50" fill="#00d4a0"/>
+            <rect x="370" y="110" width="6" height="55" fill="#00d4a0"/>
+            <rect x="382" y="105" width="6" height="60" fill="#00d4a0"/>
+          </g>
+          <!-- Price line -->
+          <polyline points="0,120 15,118 30,125 45,115 60,108 75,112 90,118 105,105 120,95 135,90 150,98 165,85 180,75 195,82 210,72 225,68 240,75 255,65 270,58 285,62 300,55 315,48 330,52 345,45 360,40 375,38 390,35"
+                    fill="none" stroke="#00d4a0" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Current price marker -->
+          <circle cx="390" cy="35" r="3" fill="#00d4a0"/>
+          <circle cx="390" cy="35" r="6" fill="none" stroke="#00d4a0" stroke-width="1" opacity="0.5"/>
+          <!-- Current price label -->
+          <rect x="340" y="22" width="55" height="14" rx="2" fill="#00d4a0"/>
+          <text x="367" y="32" fill="#052e16" font-size="10" font-family="JetBrains Mono" font-weight="700" text-anchor="middle">65,432</text>
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace">
+          <span>AVWAP +0.17%</span><span>▲ Price above AVWAP · bullish</span><span style="color:var(--long)">CVD +12.4M</span>
+        </div>
+      </div>
+
+      <!-- OI + Funding histogram -->
+      <div class="card chart-box">
+        <div class="row">
+          <div class="lbl">OI · Funding · Leverage Trap</div>
+          <span class="div-tag warn">⚠ BUILDING</span>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 280 170" preserveAspectRatio="none">
+          <!-- grid -->
+          <line x1="0" y1="85" x2="280" y2="85" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2 3"/>
+          <!-- OI bars (left half scale) -->
+          <g>
+            <rect x="10"  y="120" width="14" height="30" fill="#5856D6" opacity="0.5"/>
+            <rect x="30"  y="110" width="14" height="40" fill="#5856D6" opacity="0.55"/>
+            <rect x="50"  y="115" width="14" height="35" fill="#5856D6" opacity="0.5"/>
+            <rect x="70"  y="100" width="14" height="50" fill="#5856D6" opacity="0.6"/>
+            <rect x="90"  y="95"  width="14" height="55" fill="#5856D6" opacity="0.65"/>
+            <rect x="110" y="85"  width="14" height="65" fill="#5856D6" opacity="0.7"/>
+            <rect x="130" y="75"  width="14" height="75" fill="#5856D6" opacity="0.75"/>
+            <rect x="150" y="80"  width="14" height="70" fill="#5856D6" opacity="0.7"/>
+            <rect x="170" y="65"  width="14" height="85" fill="#5856D6" opacity="0.85"/>
+            <rect x="190" y="55"  width="14" height="95" fill="#f43f5e" opacity="0.8"/>
+            <rect x="210" y="45"  width="14" height="105" fill="#f43f5e" opacity="0.85"/>
+            <rect x="230" y="35"  width="14" height="115" fill="#f43f5e" opacity="0.9"/>
+            <rect x="250" y="25"  width="14" height="125" fill="#f43f5e" opacity="0.95"/>
+          </g>
+          <!-- Funding line (right axis overlay) -->
+          <polyline points="17,145 37,140 57,148 77,135 97,128 117,118 137,108 157,112 177,95 197,82 217,72 237,62 257,55"
+                    fill="none" stroke="#f59e0b" stroke-width="2"/>
+          <!-- Funding labels -->
+          <text x="265" y="60" fill="#f59e0b" font-size="9" font-family="JetBrains Mono" font-weight="700">+0.08%</text>
+          <text x="265" y="150" fill="#f59e0b" font-size="9" font-family="JetBrains Mono" opacity="0.6">+0.01%</text>
+          <!-- OI label -->
+          <text x="6" y="20" fill="#5856D6" font-size="9" font-family="JetBrains Mono" font-weight="600">OI 24.1B</text>
+          <text x="6" y="164" fill="#5856D6" font-size="8" font-family="JetBrains Mono" opacity="0.6">23.5B</text>
+          <!-- Current marker -->
+          <line x1="257" y1="0" x2="257" y2="170" stroke="rgba(255,255,255,0.15)" stroke-dasharray="2 2"/>
+          <text x="232" y="14" fill="#fff" font-size="8" font-family="JetBrains Mono" opacity="0.5">NOW</text>
+        </svg>
+        <div class="oif">
+          <div class="oif-row"><span>OI 24h Δ</span><span class="oif-num pos">+$542M (+2.3%)</span></div>
+          <div class="oif-row"><span>Funding (8h)</span><span class="oif-num neu">+0.0125%</span></div>
+          <div class="oif-row"><span>Long / Short</span><span class="oif-num">62% / 38%</span></div>
+          <div class="oif-row"><span>Liq risk</span><span class="oif-num neg" style="text-shadow:0 0 8px rgba(244,63,94,0.5)">HIGH · squeeze possible</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trade Call -->
+    <div class="card" style="padding:0">
+      <div style="padding:9px 13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:15px;color:var(--long)">▲</span>
+          <span style="font-family:'Uncial Antiqua',serif;font-size:13px;color:var(--long)">LONG · BTC</span>
+        </div>
+        <div style="font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace">updated 4s ago</div>
+      </div>
+      <div class="tc">
+        <div class="tc-cell entry">
+          <div class="tc-lbl">ENTRY</div>
+          <div class="tc-val">65,432</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:3px">market</div>
+        </div>
+        <div class="tc-cell sl">
+          <div class="tc-lbl" style="color:var(--short)">STOP LOSS</div>
+          <div class="tc-val neg">65,000</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:3px">-0.66% · 432 pts</div>
+        </div>
+        <div class="tc-cell tp">
+          <div class="tc-lbl" style="color:var(--long)">TAKE PROFIT</div>
+          <div class="tc-val pos">66,200</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:3px">+1.17% · 768 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sam's read -->
+    <div class="sam">
+      "BTC long holding clean — OB bid thick at 65.4k, CVD positive +12.4M, HTF 4h aligned up, price above AVWAP. <span class="pos">RL says hold.</span> Watch the 65k short-liq cluster: if it sweeps, trail to breakeven. Target 66k long-liq pool for the squeeze play."
+    </div>
+
+    <!-- Pressure Detail · multi-timeframe -->
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <div class="lbl">Pressure · per timeframe</div>
+        <div style="font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace">all aligned ▲</div>
+      </div>
+      <div class="pd">
+        <div class="c">
+          <div class="row"><span class="lbl">15m</span><span class="num pos" style="font-size:11px">62% bull</span></div>
+          <div class="bar"><i style="width:62%;background:var(--long)"></i></div>
+        </div>
+        <div class="c">
+          <div class="row"><span class="lbl">1h</span><span class="num pos" style="font-size:11px">71% bull</span></div>
+          <div class="bar"><i style="width:71%;background:var(--long)"></i></div>
+        </div>
+        <div class="c">
+          <div class="row"><span class="lbl">4h</span><span class="num pos" style="font-size:11px">74% bull</span></div>
+          <div class="bar"><i style="width:74%;background:var(--long)"></i></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── RIGHT · action ───────────────────────────── -->
+  <div class="col">
+
+    <!-- Place Trade -->
+    <div class="card place">
+      <div class="lbl">⚡ Place Trade · Hyperliquid</div>
+      <div>
+        <label>Coin</label>
+        <select><option>BTC</option><option>ETH</option><option>SOL</option></select>
+      </div>
+      <div>
+        <label>Side</label>
+        <div class="side-tog">
+          <button class="long active">LONG</button>
+          <button class="short">SHORT</button>
+        </div>
+      </div>
+      <div class="row gap">
+        <div style="flex:1">
+          <label>Size (USD)</label>
+          <input type="text" value="12.00">
+        </div>
+        <div style="width:70px">
+          <label>Lev</label>
+          <input type="text" value="5x" style="text-align:center">
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--dim);text-align:right">Equity $63.18 · max 19%</div>
+      <button class="submit">⚡ PLACE · LONG 0.00018 BTC @ 5x</button>
+    </div>
+
+    <!-- Open Position -->
+    <div class="card pos-card">
+      <div class="row">
+        <div class="lbl" style="color:var(--long)">Open Position · BTC</div>
+        <span class="cm-v long">LONG</span>
+      </div>
+      <div class="row" style="align-items:baseline">
+        <div class="pnl">+$4.20</div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--long);font-weight:600">+0.64%</div>
+          <div style="font-size:9px;color:var(--dim)">of $12 size</div>
+        </div>
+      </div>
+      <div class="meta"><span>Entry 65,218.40</span><span>Size 0.00115 BTC</span></div>
+      <div class="meta"><span>5x lev</span><span style="color:var(--long)">trailing ✓</span><span>12m</span></div>
+      <div class="actions">
+        <button class="close">✕ CLOSE @ MARKET</button>
+        <button class="trail">⇡ TRAIL +</button>
+      </div>
+    </div>
+
+    <!-- CVD Divergence Alert -->
+    <div class="card divergence alert">
+      <div class="row">
+        <div class="lbl">CVD Divergence Radar</div>
+        <span class="div-tag ok">✓ ALIGNED</span>
+      </div>
+      <div class="div-note">
+        Price ↑ and CVD ↑ together. <span class="pos">Move is real</span> — aggressive buyers confirmed. No trap.
+      </div>
+      <div style="font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace;display:flex;justify-content:space-between">
+        <span>Lookback 16 bars</span><span>Last check 3s ago</span>
+      </div>
+    </div>
+
+    <!-- Key Levels -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:8px">🎯 Key Levels · BTC</div>
+      <div class="keys">
+        <div class="row"><span class="k">AVWAP (Jun 20 low)</span><span class="v">65,320 <span class="pos" style="font-size:10px">+0.17%</span></span></div>
+        <div class="row"><span class="k">POC · 24h</span><span class="v pos">65,800</span></div>
+        <div class="row"><span class="k">VAH · 24h</span><span class="v neu">66,200</span></div>
+        <div class="row"><span class="k">VAL · 24h</span><span class="v neu">65,000</span></div>
+        <div class="row"><span class="k">Long liq cluster</span><span class="v neg">66,000 🔥</span></div>
+        <div class="row"><span class="k">Short liq cluster</span><span class="v pos">65,000 🔥</span></div>
+        <div class="row"><span class="k">Fib 0.618 (4h)</span><span class="v">65,540</span></div>
+        <div class="row"><span class="k">Fib 0.786 (4h)</span><span class="v">65,210</span></div>
+      </div>
+    </div>
+
+    <!-- Recent Closed -->
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">Recent Closed · today</div>
+      <div style="display:flex;flex-direction:column;font-size:11px;font-family:'JetBrains Mono',monospace">
+        <div class="row" style="padding:5px 0;border-bottom:1px solid var(--border)"><span>14:02 <span class="pos" style="font-weight:700">L</span> BTC</span><span class="pos">+$8.40</span></div>
+        <div class="row" style="padding:5px 0;border-bottom:1px solid var(--border)"><span>13:47 <span class="neg" style="font-weight:700">S</span> SOL</span><span class="neg">-$1.20</span></div>
+        <div class="row" style="padding:5px 0;border-bottom:1px solid var(--border)"><span>13:11 <span class="pos" style="font-weight:700">L</span> ETH</span><span class="pos">+$3.10</span></div>
+        <div class="row" style="padding:5px 0;border-bottom:1px solid var(--border)"><span>11:58 <span class="pos" style="font-weight:700">L</span> BTC</span><span class="pos">+$5.60</span></div>
+        <div class="row" style="padding:5px 0"><span>10:42 <span class="neg" style="font-weight:700">S</span> BTC</span><span class="neg">-$2.10</span></div>
+      </div>
+      <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:11px;font-family:'JetBrains Mono',monospace">
+        <span style="color:var(--dim)">Today P&amp;L</span>
+        <span class="pos" style="font-weight:700">+$13.80</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="mock-tag">MOCK v2 · <a href="/dev">/dev</a> · <a href="/">/live</a></div>
+</body>
+</html>

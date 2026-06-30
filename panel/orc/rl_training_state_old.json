@@ -1,0 +1,21 @@
+{
+  "ts": 1782712017.5172253,
+  "human_ts": "2026-06-29T05:46:57Z",
+  "coin": "BTC",
+  "steps": 500000,
+  "metrics": {
+    "total_return": -0.2076,
+    "sharpe": -2.0629,
+    "max_drawdown": 0.2214,
+    "trades": 1012,
+    "net_expectancy_bps": -2.05,
+    "avg_hold_bars": 3.6,
+    "min_hold_bars": 4
+  },
+  "promoted": false,
+  "hermes_rl": {
+    "rules_referenced": true,
+    "episodes_referenced": 5,
+    "note": "RL learning references ~/.hermes/memory/rl/ (separate rules) + shared episodes for unified Hermes (reflection in hermes_loop)"
+  }
+}

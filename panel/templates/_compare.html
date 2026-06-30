@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Samwise Mock Comparison · v2 vs v3 vs v4</title>
+  <style>
+    :root{--accent:#80009D;--long:#00d4a0;--short:#f43f5e;--wait:#f59e0b;--dim:#71717a;--border:rgba(255,255,255,0.06)}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:#000;color:#fafafa;font-family:'Inter',system-ui,sans-serif;font-size:13px;overflow:hidden}
+    .topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--border);background:rgba(0,0,0,0.85)}
+    .brand{font-family:'Uncial Antiqua',serif;font-size:14px;color:var(--accent);letter-spacing:0.06em}
+    .legend{font-size:11px;color:var(--dim)}
+    .legend b{color:#fafafa;font-weight:600}
+    .legend .v2 b{color:#71717a}
+    .legend .v3 b{color:var(--wait)}
+    .legend .v4 b{color:var(--long)}
+    .frame-row{display:flex;height:calc(100vh - 50px);gap:8px;padding:8px;background:#000}
+    .frame-col{flex:1;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:#000}
+    .frame-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);font-size:11px;letter-spacing:0.06em;background:rgba(255,255,255,0.02)}
+    .frame-head .tag{font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:2px 8px;border-radius:4px;font-size:10px}
+    .frame-head .v2 .tag{background:rgba(113,113,122,0.18);color:var(--dim)}
+    .frame-head .v3 .tag{background:rgba(245,158,11,0.18);color:var(--wait)}
+    .frame-head .v4 .tag{background:rgba(0,212,160,0.18);color:var(--long)}
+    .frame-head .desc{color:var(--dim);font-size:10px;text-align:right}
+    iframe{flex:1;border:0;width:100%;background:#000}
+    .frame-col:hover{box-shadow:0 0 24px rgba(128,0,157,0.15);border-color:rgba(128,0,157,0.3)}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">[Compare]</div>
+    <div class="legend">
+      <span class="v2">v2 · <b>flat / minimal</b> &nbsp;·&nbsp;</span>
+      <span class="v3">v3 · <b>polished / animated</b> &nbsp;·&nbsp;</span>
+      <span class="v4">v4 · <b>3D depth + interactions</b></span>
+    </div>
+    <div style="flex:1"></div>
+    <div style="font-size:10px;color:var(--dim)">scroll within each pane · hover cards to feel depth · click PLACE to feel press</div>
+    <a href="/dev/mock" style="font-size:10px;color:var(--accent);text-decoration:none;padding:4px 10px;border:1px solid var(--accent);border-radius:4px;margin-left:8px">VIEW v4 ONLY →</a>
+  </div>
+  <div class="frame-row">
+    <div class="frame-col">
+      <div class="frame-head">
+        <span class="v2"><span class="tag">v2</span> baseline · structure</span>
+        <span class="desc">all 5 pro indicators, no animations, no depth</span>
+      </div>
+      <iframe src="/dev/v2" loading="lazy"></iframe>
+    </div>
+    <div class="frame-col">
+      <div class="frame-head">
+        <span class="v3"><span class="tag">v3</span> polish pass</span>
+        <span class="desc">scanlines + animations + bigger P&L + opacity heatmaps</span>
+      </div>
+      <iframe src="/dev/v3" loading="lazy"></iframe>
+    </div>
+    <div class="frame-col">
+      <div class="frame-head">
+        <span class="v4"><span class="tag">v4</span> depth + interactions</span>
+        <span class="desc">3D card lift, button press, ripple, draw-in chart, focus rings</span>
+      </div>
+      <iframe src="/dev/mock" loading="lazy"></iframe>
+    </div>
+  </div>
+</body>
+</html>

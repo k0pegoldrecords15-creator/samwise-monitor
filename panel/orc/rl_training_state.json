@@ -1,0 +1,26 @@
+{
+  "ts": 1782773120.4685113,
+  "human_ts": "2026-06-29T22:45:20Z",
+  "triggered_by": {
+    "ts": 1782761288.9082747,
+    "human_ts": "2026-06-29T19:28:08Z",
+    "coins": [
+      "ETH"
+    ],
+    "reason": "policy collapsed",
+    "triggered_by": "overseer"
+  },
+  "results": [
+    {
+      "coin": "ETH",
+      "success": true,
+      "elapsed_s": 11831.4,
+      "error": null,
+      "evidence": true
+    }
+  ],
+  "coins_succeeded": [
+    "ETH"
+  ],
+  "coins_failed": []
+}

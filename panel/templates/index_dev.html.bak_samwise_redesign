@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<!-- SANDBOX — edit freely. Live: / | Dev: /dev | Grok-enhanced: Cmd palette ⌘K, Lab tab, premium terminal polish -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Samwise Gam.Eth — /dev</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script> tailwind.config = { darkMode: 'class', theme: { extend: { colors: { bg: '#0a0a0a', surface: '#111111', muted: '#1a1a1a', accent: '#10b981', long: '#22c55e', short: '#ef4444', wait: '#f59e0b', dim: '#71717a' }, borderRadius: { card: '0.75rem' }, transitionDuration: { DEFAULT: '200ms' }, boxShadow: { card: '0 1px 3px rgba(0,0,0,0.5), 0 4px 16px rgba(0,0,0,0.4)', hover: '0 4px 24px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.08)' }, keyframes: { shimmer: { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } }, ticker: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } }, pulsedot: { '0%,100%': { opacity: 1, transform: 'scale(1)' }, '50%': { opacity: 0.5, transform: 'scale(0.8)' } } }, animation: { shimmer: 'shimmer 1.5s ease-in-out infinite', ticker: 'ticker 80s linear infinite', pulsedot: 'pulsedot 2s ease-in-out infinite' } } } } </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=IM+Fell+English+SC&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ========== RESET & VARIABLES (full CSS – same as before) ========== */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}:root{--accent:#10b981;--long:#22c55e;--short:#ef4444;--wait:#f59e0b;--dim:#71717a;--border:rgba(255,255,255,0.06);--border-hover:rgba(255,255,255,0.12);--r:0.75rem;--transition:200ms ease}html,body{height:100%;background:#0a0a0a;color:#fafafa;font-family:'Inter',system-ui,sans-serif;overflow:hidden}.mesh-bg{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 40% at 20% 20%,rgba(16,185,129,0.06) 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 80% 80%,rgba(16,185,129,0.04) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 60% 10%,rgba(255,255,255,0.02) 0%,transparent 70%),linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px);background-size:100% 100%,100% 100%,100% 100%,26px 26px}body>*:not(.mesh-bg){position:relative;z-index:1}#app{display:flex;flex-direction:column;height:100vh}header{position:sticky;top:0;z-index:50;background:rgba(10,10,10,0.85);backdrop-filter:blur(16px) saturate(180%);border-bottom:1px solid var(--border);flex-shrink:0}.header-inner{max-width:none;margin:0;height:67px;padding:0 16px;display:flex;align-items:center;gap:16px}.brand{font-family:'Uncial Antiqua',serif;font-size:14px;color:var(--accent);letter-spacing:0.06em;white-space:nowrap}.brand-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulsedot 2s ease-in-out infinite;box-shadow:0 0 6px var(--accent);flex-shrink:0}.tab-nav{display:flex;gap:2px;background:rgba(255,255,255,0.04);border-radius:0.5rem;padding:3px;border:1px solid var(--border)}.tab-btn{padding:4px 14px;border-radius:0.375rem;font-size:12px;font-weight:500;color:var(--dim);cursor:pointer;transition:all var(--transition);border:none;background:transparent;letter-spacing:0.03em;white-space:nowrap}.tab-btn:hover{color:#fafafa;background:rgba(255,255,255,0.06)}.tab-btn.active{color:var(--accent);background:rgba(16,185,129,0.1)}.ticker-wrap{flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 5%,black 95%,transparent)}.ticker-track{display:flex;gap:48px;width:max-content;animation:ticker 60s linear infinite;font-size:12px;font-family:'Inter',monospace}.ticker-item{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--dim)}.ticker-item .sym{color:rgba(255,255,255,0.6);font-weight:500}.ticker-item .up{color:var(--long)}.ticker-item .dn{color:var(--short)}.hbadge{font-size:11px;font-family:'Inter',monospace;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:5px;white-space:nowrap}.ctrl{height:30px;min-width:30px;border-radius:0.5rem;border:1px solid var(--border);background:transparent;color:var(--dim);font-size:12px;cursor:pointer;transition:all var(--transition);display:flex;align-items:center;justify-content:center;padding:0 8px;gap:4px}.ctrl:hover{border-color:var(--border-hover);color:#fafafa;background:rgba(255,255,255,0.06)}.ctrl.active{border-color:rgba(16,185,129,0.4);color:var(--accent)}.equity-pill{font-size:11px;font-family:'Inter',monospace;padding:4px 10px;border-radius:0.5rem;border:1px solid rgba(16,185,129,0.3);color:var(--accent);background:rgba(16,185,129,0.06)}.status-pill{font-size:10px;padding:3px 10px;border-radius:100px;border:1px solid rgba(16,185,129,0.25);color:var(--accent);background:rgba(16,185,129,0.06);display:flex;align-items:center;gap:5px;letter-spacing:0.08em;font-weight:500}.nzclock{font-family:'Inter',monospace;font-size:11px;color:rgba(255,255,255,0.35);white-space:nowrap}.nzclock span{color:rgba(255,255,255,0.6);font-weight:500}.sandbox-badge{position:fixed;bottom:12px;right:12px;font-size:10px;padding:3px 8px;border-radius:100px;border:1px solid rgba(255,255,255,0.1);color:var(--dim);background:rgba(10,10,10,0.8);z-index:999;letter-spacing:0.08em}.tab-panel{display:none;flex:1;overflow:hidden}.tab-panel.active{display:flex}.card{background:#111111;border:1px solid var(--border);border-radius:var(--r);transition:transform var(--transition),box-shadow var(--transition),border-color var(--transition)}.card:hover{transform:scale(1.02);box-shadow:0 4px 24px rgba(0,0,0,0.7),0 0 0 1px rgba(255,255,255,0.08);border-color:var(--border-hover)}.card-static{background:#111111;border:1px solid var(--border);border-radius:var(--r)}.coin-card{cursor:pointer;padding:14px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}.coin-card::before{content:'';position:absolute;inset:0;border-radius:var(--r);opacity:0;transition:opacity var(--transition)}.coin-card.v-long{border-color:rgba(34,197,94,0.25)}.coin-card.v-long::before{background:radial-gradient(ellipse at top left,rgba(34,197,94,0.06),transparent 60%);opacity:1}.coin-card.v-short{border-color:rgba(239,68,68,0.25)}.coin-card.v-short::before{background:radial-gradient(ellipse at top left,rgba(239,68,68,0.06),transparent 60%);opacity:1}.coin-card.v-wait{border-color:rgba(255,255,255,0.05);opacity:0.7}.coin-card:hover:not(.v-wait){transform:scale(1.02)}.coin-name{font-family:'IM Fell English SC',serif;font-size:15px;color:#fafafa;letter-spacing:0.02em}.coin-price{font-size:15px;font-weight:600;color:#fafafa;font-variant-numeric:tabular-nums}.coin-chg{font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}.coin-chg.up{color:var(--long)}.coin-chg.dn{color:var(--short)}.verdict{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:0.5rem;font-size:12px;font-weight:600;letter-spacing:0.06em}.verdict.v-long{color:var(--long);background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25)}.verdict.v-short{color:var(--short);background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25)}.verdict.v-wait{color:var(--wait);background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2)}.go-pill{font-size:10px;font-weight:700;letter-spacing:0.1em;padding:2px 6px;border-radius:0.375rem}.go-pill.long{background:var(--long);color:#052e16}.go-pill.short{background:var(--short);color:#2d0a0a}.conf-pct{margin-left:auto;font-size:11px;font-weight:500;color:var(--dim)}.coin-desc{font-size:11px;color:rgba(255,255,255,0.55);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.coin-stats{display:flex;gap:10px;font-size:10px;color:var(--dim);font-variant-numeric:tabular-nums}.coin-stats b{color:rgba(255,255,255,0.6);font-weight:500}.cc-spark{width:100%;height:18px;display:block;overflow:visible}.section-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim)}.panel-heading{font-size:12px;font-weight:600;color:rgba(255,255,255,0.7);letter-spacing:0.04em;margin-bottom:12px;display:flex;align-items:center;gap:6px}.info-card{background:#111111;border:1px solid var(--border);border-radius:var(--r);padding:14px}.info-card .section-label{margin-bottom:12px;display:block}.fg-number{font-size:36px;font-weight:700;color:var(--wait);text-align:center;line-height:1;font-variant-numeric:tabular-nums}.fg-gauge{height:4px;background:linear-gradient(90deg,var(--short),var(--wait),var(--long));border-radius:2px;margin:10px 0}.chat-panel{display:flex;flex-direction:column;background:#111111;border:1px solid var(--border);border-radius:var(--r);min-height:0;flex:1}.chat-header-bar{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:0}.msg{font-size:11px;line-height:1.5;padding:7px 10px;border-radius:0.5rem;max-width:88%;word-break:break-word;font-family:'Inter',monospace}.msg.user{background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.15);align-self:flex-end;color:rgba(255,255,255,0.8)}.msg.bot{background:rgba(255,255,255,0.04);border:1px solid var(--border);align-self:flex-start;color:rgba(255,255,255,0.7)}.chat-input-row{display:flex;gap:6px;padding:10px;border-top:1px solid var(--border);flex-shrink:0}.chat-input{flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:0.5rem;color:#fafafa;font-size:11px;font-family:'Inter',sans-serif;padding:6px 10px;outline:none;transition:border-color var(--transition)}.chat-input:focus{border-color:rgba(16,185,129,0.4);box-shadow:0 0 0 2px rgba(16,185,129,0.08)}.send-btn{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:0.5rem;color:var(--accent);cursor:pointer;padding:6px 12px;font-size:11px;transition:all var(--transition);font-weight:500}.send-btn:hover{background:rgba(16,185,129,0.18)}.skeleton{background:rgba(255,255,255,0.06);border-radius:0.375rem;animation:shimmer 1.5s ease-in-out infinite}.divider{height:1px;background:var(--border);margin:8px 0}.data-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}.data-table th{text-align:left;color:var(--dim);font-weight:500;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;padding:4px 8px;border-bottom:1px solid var(--border)}.data-table td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,0.03);color:rgba(255,255,255,0.65)}.data-table tr:hover td{background:rgba(255,255,255,0.02)}.pos-num{color:var(--long);text-shadow:0 0 8px rgba(34,197,94,0.5);font-weight:600}.neg-num{color:var(--short);text-shadow:0 0 8px rgba(239,68,68,0.5);font-weight:600}.long-col{color:var(--long);font-weight:500;font-size:11px}.short-col{color:var(--short);font-weight:500;font-size:11px}.muted-col{color:var(--dim)}.r-pos{color:var(--long);font-size:11px;font-weight:500}.r-neg{color:var(--short);font-size:11px;font-weight:500}.w-col{color:var(--long);font-size:11px;font-weight:600}.l-col{color:var(--short);font-size:11px;font-weight:600}.coin-col{font-family:'IM Fell English SC',serif;font-size:13px;color:#fafafa}.orc-scroll{flex:1;overflow-y:auto;padding:32px 24px 80px}.orc-inner{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:24px}.orc-hero{display:flex;align-items:flex-end;gap:0;margin-bottom:8px}.orc-hero-item{flex:1;padding:0 24px}.orc-hero-item:first-child{padding-left:0}.orc-hero-item:last-child{padding-right:0}.orc-hero-divider{width:1px;height:40px;background:var(--border);align-self:center;flex-shrink:0}.hero-label{font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}.hero-num{font-size:48px;font-weight:300;line-height:1;color:#fafafa;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}.hero-num.pos{color:var(--long);text-shadow:0 0 24px rgba(34,197,94,0.3),0 0 48px rgba(34,197,94,0.12)}.hero-num.neg{color:var(--short);text-shadow:0 0 24px rgba(239,68,68,0.3),0 0 48px rgba(239,68,68,0.12)}.orc-curve-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.diag-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.health-strip{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--border);font-size:11px;color:var(--dim)}.hdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}.hdot.ok{background:var(--long);box-shadow:0 0 5px var(--long)}.hdot.warn{background:var(--wait);box-shadow:0 0 5px var(--wait);animation:pulsedot 2s infinite}.hdot.err{background:var(--short);box-shadow:0 0 5px var(--short);animation:pulsedot 1s infinite}.health-item{display:flex;align-items:center;gap:5px;white-space:nowrap}.errlog-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;color:var(--dim);padding:8px 0;user-select:none;transition:color var(--transition)}.errlog-body{max-height:0;overflow:hidden;transition:max-height 0.3s ease}.errlog-body.open{max-height:200px}.sw-layout{display:flex;flex:1;overflow:hidden;gap:0}.sw-layout{padding:0 8px 8px;gap:8px}.sw-left{width:478px;flex-shrink:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}.sw-center{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}.sw-right{width:437px;flex-shrink:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}.signal-block{display:flex;align-items:center;gap:10px;padding:8px;border-radius:0.5rem;background:rgba(255,255,255,0.02);border:1px solid var(--border)}.signal-label{font-size:10px;font-weight:600;letter-spacing:0.08em;color:var(--dim);width:80px;flex-shrink:0}.signal-val{font-size:12px;font-weight:600;flex:1}.signal-val.bull{color:var(--long)}.signal-val.bear{color:var(--short)}.signal-val.neut{color:var(--wait)}.signal-bar{flex:1;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}.signal-bar-fill{height:3px;border-radius:2px}.hermes-wrap{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px}.parked-card{background:#111111;border:1px solid var(--border);border-radius:var(--r);padding:40px 48px;text-align:center;max-width:480px}::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.08);border-radius:2px}*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.col-resizer{width:6px;flex-shrink:0;cursor:col-resize;position:relative;z-index:10;user-select:none;display:flex;align-items:stretch}.col-resizer::after{content:'';display:block;width:1px;background:var(--border);flex:1;margin:0 auto;transition:background 0.2s}.col-resizer:hover::after,.col-resizer.dragging::after{background:var(--accent);box-shadow:0 0 6px rgba(16,185,129,0.4)}
+#coin-BTC,#coin-ETH,#coin-SOL{min-height:125px}.coin-card.selected{outline:1px solid rgba(200,205,215,0.5)}.chat-panel{min-height:355px}.sw-right .info-card:first-of-type{min-height:137px}
+.coin-card.locked{outline:2px solid rgba(255,255,255,0.22);outline-offset:-2px}.coin-card.locked.v-long{outline-color:rgba(34,197,94,0.55)}.coin-card.locked.v-short{outline-color:rgba(239,68,68,0.55)}.coin-card.locked.v-wait{outline-color:rgba(245,158,11,0.3)}.conf-row{display:none;align-items:center;gap:7px;padding:4px 0 0}.coin-card.locked .conf-row{display:flex}.conf-dot{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;letter-spacing:0.08em;color:var(--dim);transition:color .2s}.conf-dot .dot{width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor;background:transparent;flex-shrink:0;transition:background .2s,box-shadow .2s}.conf-dot.on .dot{background:currentColor;box-shadow:0 0 5px currentColor}.conf-dot.c-long{color:var(--long)}.conf-dot.c-short{color:var(--short)}.conf-dot.c-pending{color:var(--dim)}.conf-aligned{font-size:9px;font-weight:800;letter-spacing:0.1em;padding:2px 5px;border-radius:0.3rem;margin-left:auto;border:1px solid}.conf-aligned.c-long{background:rgba(34,197,94,0.12);color:var(--long);border-color:rgba(34,197,94,0.3)}.conf-aligned.c-short{background:rgba(239,68,68,0.12);color:var(--short);border-color:rgba(239,68,68,0.3)}.htf-row{display:flex;align-items:center;gap:14px;padding:2px 0 0;font-size:9px;font-weight:600;letter-spacing:0.06em;color:var(--dim)}.htf-tf{display:inline-flex;align-items:center;gap:4px}.htf-tf b{font-weight:700;font-variant-numeric:tabular-nums;color:var(--dim)}.htf-up b{color:var(--long)}.htf-dn b{color:var(--short)}.htf-flat b{color:var(--dim)}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes pulsedot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+@keyframes shimmer{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes micglow{0%,100%{box-shadow:0 0 6px rgba(16,185,129,0.6)}50%{box-shadow:0 0 18px rgba(16,185,129,1),0 0 32px rgba(16,185,129,0.4)}}
+@keyframes micspeaking{0%,100%{box-shadow:0 0 6px rgba(184,0,94,0.6)}50%{box-shadow:0 0 18px rgba(184,0,94,1),0 0 32px rgba(184,0,94,0.4)}}
+.mic-btn{width:32px;height:32px;border-radius:50%;border:1px solid rgba(16,185,129,0.35);background:rgba(16,185,129,0.08);color:#10b981;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.2s;padding:0;line-height:1}
+.mic-btn:hover{background:rgba(16,185,129,0.18);border-color:rgba(16,185,129,0.6)}
+.mic-btn.listening{background:rgba(16,185,129,0.22);border-color:#10b981;animation:micglow 1s ease-in-out infinite}
+.mic-btn.speaking{background:rgba(184,0,94,0.15);border-color:#b8005e;animation:micspeaking 1.2s ease-in-out infinite}
+.mic-interim{font-size:11px;color:rgba(16,185,129,0.7);padding:2px 8px;font-style:italic;min-height:16px;transition:opacity 0.2s}
+  
+/* copy-num: double-click to copy price */
+.copy-num { cursor: pointer; border-radius: 3px; transition: outline 0.1s; }
+.copy-num:hover { outline: 1px dashed rgba(0,212,232,0.4); }
+.copy-num.copied { outline: 2px solid #00d4e8 !important; }
+</style>
+  <style>
+    /* =====================================================================
+       RESPONSIVE LAYER — sandbox only. Overrides locked base CSS.
+       Breakpoints: 1200 / 960 / 700
+       ===================================================================== */
+
+    /* Allow the page to scroll at small sizes instead of clipping */
+    html, body { overflow: auto !important; }
+    #app { height: auto; min-height: 100vh; }
+
+    /* Tab panels: allow vertical scroll, don't clip */
+    .tab-panel { overflow: auto !important; }
+    .tab-panel.active { min-height: calc(100vh - 67px); }
+
+    /* ── 1200px: right panel narrows, ticker trims ── */
+    @media (max-width: 1200px) {
+      .sw-right { width: 320px !important; }
+      .sw-left  { width: 380px !important; }
+      .nzclock  { display: none; }
+    }
+
+    /* ── 960px / .stacked: stack columns vertically ── */
+    .sw-layout.stacked                { flex-direction: column !important; overflow-y: auto !important; height: auto !important; }
+    .sw-layout.stacked .sw-left      { width: 100% !important; flex-shrink: unset !important; overflow-y: visible; }
+    .sw-layout.stacked .sw-center    { overflow-y: visible; }
+    .sw-layout.stacked .sw-right     { width: 100% !important; flex-shrink: unset !important; overflow-y: visible; }
+    @media (max-width: 960px) {
+      .sw-layout   { flex-direction: column !important; overflow-y: auto !important; height: auto !important; }
+      .sw-left     { width: 100% !important; flex-shrink: unset !important; overflow-y: visible; }
+      .sw-center   { overflow-y: visible; }
+      .sw-right    { width: 100% !important; flex-shrink: unset !important; overflow-y: visible; }
+      .ticker-wrap { display: none; }
+      .hbadge      { display: none; }
+    }
+
+    /* ── 700px: compact header, single column everything ── */
+    @media (max-width: 700px) {
+      .header-inner { height: auto; min-height: 52px; flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
+      .tab-nav .tab-btn { padding: 4px 9px; font-size: 11px; }
+      .equity-pill  { display: none; }
+      .status-pill  { display: none; }
+      .brand        { font-size: 12px; }
+      .orc-scroll   { padding: 16px 12px 60px; }
+      .orc-inner    { gap: 16px; }
+      .hero-num     { font-size: 32px; }
+      .diag-grid    { grid-template-columns: 1fr; }
+    }
+  </style>
+  <style>
+    /* ══════════════════════════════════════════════════════
+       CHAT TAB + SETTINGS MODAL  (sandbox layer)
+       ══════════════════════════════════════════════════════ */
+
+    /* Chat tab wrapper */
+    .chat-tab-wrap { display:flex; flex-direction:column; flex:1; min-height:0; }
+
+    /* Top bar */
+    .chat-topbar { display:flex; align-items:center; gap:10px; padding:10px 16px 8px; border-bottom:1px solid var(--border); flex-shrink:0; position:relative; }
+
+    /* Model picker pill */
+    .model-picker { position:relative; flex-shrink:0; }
+    .model-pill { display:flex; align-items:center; gap:6px; padding:5px 10px 5px 12px; border-radius:100px; background:rgba(0,212,232,0.06); border:1px solid rgba(0,212,232,0.18); color:#00d4e8; font-size:11px; cursor:pointer; transition:all 200ms ease; white-space:nowrap; }
+    .model-pill:hover { background:rgba(0,212,232,0.12); border-color:rgba(0,212,232,0.35); }
+    .model-pill-arrow { opacity:0.4; font-size:9px; transition:transform 150ms ease; display:inline-block; }
+    .model-pill.open .model-pill-arrow { transform:rotate(180deg); }
+    .model-dropdown { position:absolute; top:calc(100% + 4px); left:0; min-width:240px; background:rgba(6,10,22,0.97); border:1px solid rgba(0,212,232,0.2); border-radius:12px; padding:5px; z-index:110; box-shadow:0 16px 40px rgba(0,0,0,0.85); opacity:0; pointer-events:none; margin-top:6px; transition:opacity 160ms ease, margin-top 160ms ease; }
+    .model-dropdown.open { opacity:1; pointer-events:all; margin-top:0; }
+    .model-group-label { font-size:9px; font-weight:700; letter-spacing:0.12em; color:var(--dim); padding:8px 10px 4px; text-transform:uppercase; }
+    .model-divider { height:1px; background:rgba(255,255,255,0.07); margin:4px 2px; }
+    .model-option { display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-radius:8px; font-size:11px; color:rgba(255,255,255,0.6); cursor:pointer; transition:all 140ms ease; }
+    .model-option:hover { background:rgba(0,212,232,0.09); color:#fafafa; }
+    .model-option.active { color:#00d4e8; background:rgba(0,212,232,0.06); }
+    .model-badge { font-size:9px; padding:1px 6px; border-radius:3px; font-weight:600; letter-spacing:0.05em; flex-shrink:0; }
+    .model-badge.api { background:rgba(0,212,232,0.1); color:rgba(0,212,232,0.7); }
+    .model-badge.local { background:rgba(16,185,129,0.1); color:rgba(16,185,129,0.7); }
+
+    /* Context strip */
+    .chat-context-strip { flex:1; font-size:11px; font-family:'Inter',monospace; color:rgba(255,255,255,0.35); padding:0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    /* Clear button */
+    .chat-clear-btn { font-size:10px; color:var(--dim); background:none; border:1px solid var(--border); border-radius:0.375rem; padding:3px 8px; cursor:pointer; transition:all 150ms ease; white-space:nowrap; flex-shrink:0; }
+    .chat-clear-btn:hover { color:rgba(255,255,255,0.7); border-color:var(--border-hover); }
+
+    /* Chat messages — ChatGPT-style overrides scoped to chat tab */
+    #chat-tab .chat-msgs { padding:16px 16px 10px; gap:10px; }
+    /* ── Message wrapper (name + bubble + time) ── */
+    .msg-wrap { display:flex; flex-direction:column; max-width:76%; gap:3px; }
+    .msg-wrap.user { align-self:flex-end; align-items:flex-end; }
+    .msg-wrap.bot  { align-self:flex-start; align-items:flex-start; }
+    .msg-sender { font-size:10px; font-weight:600; letter-spacing:0.03em; padding:0 4px; color:var(--dim); }
+    .msg-wrap.bot .msg-sender { color:rgba(0,212,232,0.65); }
+    /* ── Bubbles ── */
+    #chat-tab .msg { font-size:13px; line-height:1.6; font-family:'Inter',sans-serif; padding:9px 14px; border:none; max-width:100%; background:none; border-radius:14px; }
+    #chat-tab .msg.user  { background:rgba(0,212,232,0.1); border:1px solid rgba(0,212,232,0.18); color:rgba(255,255,255,0.92); border-bottom-right-radius:4px; }
+    #chat-tab .msg.bot   { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); color:rgba(255,255,255,0.82); border-bottom-left-radius:4px; }
+    #chat-tab .msg.thinking { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); color:var(--dim); font-style:italic; font-size:11px; border-bottom-left-radius:4px; }
+    #chat-tab .msg.error    { background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.18); color:rgba(239,68,68,0.8); font-size:11px; border-bottom-left-radius:4px; }
+    .msg-footer { display:flex; align-items:center; gap:6px; padding:0 4px; }
+    .msg-time { font-size:10px; color:rgba(255,255,255,0.22); }
+
+    /* Input bar */
+    .chat-input-bar { display:flex; align-items:flex-end; gap:8px; padding:10px 12px 12px; border-top:1px solid var(--border); flex-shrink:0; }
+    .chat-textarea { flex:1; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:0.75rem; color:#fafafa; font-size:13px; font-family:'Inter',sans-serif; padding:10px 14px; outline:none; resize:none; overflow-y:hidden; min-height:42px; max-height:120px; line-height:1.5; transition:border-color var(--transition),box-shadow var(--transition); }
+    .chat-textarea:focus { border-color:rgba(0,212,232,0.35); box-shadow:0 0 0 2px rgba(0,212,232,0.06); }
+    .chat-textarea::placeholder { color:rgba(255,255,255,0.2); }
+    .chat-btn-group { display:flex; flex-direction:column; gap:5px; align-items:center; flex-shrink:0; padding-bottom:2px; }
+    .chat-send-btn { width:36px; height:36px; border-radius:50%; background:rgba(0,212,232,0.12); border:1px solid rgba(0,212,232,0.28); color:#00d4e8; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 200ms ease; flex-shrink:0; }
+    .chat-send-btn:hover { background:rgba(0,212,232,0.22); border-color:rgba(0,212,232,0.5); }
+    .chat-send-btn:active { scale:0.91; }
+
+    /* ── Settings modal — Claude-style sidebar layout ── */
+    #settings-modal-overlay { position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; }
+    #settings-modal-overlay.modal-open { display:flex; background:rgba(0,0,0,0.72); backdrop-filter:blur(4px); }
+    #settings-modal { background:rgba(6,10,22,0.97); border:1px solid #00d4e8; border-radius:calc(var(--r)*1.5); width:min(860px,95vw); height:min(600px,88vh); display:flex; flex-direction:column; opacity:0; translate:0 12px; transition:opacity 240ms ease, translate 240ms ease; pointer-events:none; overflow:hidden; }
+    #settings-modal-overlay.modal-open #settings-modal { opacity:1; translate:0 0; pointer-events:all; }
+    .settings-modal-hdr { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid rgba(0,212,232,0.2); flex-shrink:0; }
+    .settings-body { display:flex; flex:1; overflow:hidden; }
+    .settings-sidebar { width:190px; flex-shrink:0; border-right:1px solid rgba(0,212,232,0.12); overflow-y:auto; padding:8px 0; background:rgba(0,0,0,0.3); }
+    .settings-sidebar-section { font-size:9px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); padding:12px 16px 4px; }
+    .settings-nav-item { padding:8px 16px; font-size:12px; color:rgba(255,255,255,0.55); cursor:pointer; transition:all 140ms ease; display:flex; align-items:center; gap:9px; border-left:2px solid transparent; user-select:none; }
+    .settings-nav-item:hover { color:#fff; background:rgba(0,212,232,0.07); }
+    .settings-nav-item.active { color:#00d4e8; background:rgba(0,212,232,0.1); border-left-color:#00d4e8; font-weight:500; }
+    .settings-content { flex:1; overflow-y:auto; padding:22px 26px; }
+    .settings-tab { display:none; }
+    .settings-tab.active { display:block; }
+    .settings-tab-title { font-family:'Uncial Antiqua',serif; font-size:15px; color:var(--accent); margin:0 0 18px; padding-bottom:10px; border-bottom:1px solid rgba(0,212,232,0.12); letter-spacing:0.03em; }
+    .settings-field-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:5px 0; font-size:11px; }
+    .settings-field-row span { color:var(--dim); }
+    .settings-field-row input { width:110px; padding:3px 7px; }
+    .settings-section-label { font-size:9px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--dim); margin:14px 0 6px; }
+    .settings-placeholder { color:var(--dim); font-size:11px; font-style:italic; opacity:0.6; padding:8px 0; }
+    .settings-footer { display:flex; align-items:center; gap:10px; padding:11px 20px; border-top:1px solid rgba(0,212,232,0.12); flex-shrink:0; background:rgba(0,0,0,0.25); }
+    .settings-textarea { width:100%; min-height:90px; resize:vertical; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:0.5rem; color:#fafafa; font-size:11px; font-family:'Inter',sans-serif; padding:8px 10px; outline:none; transition:border-color 200ms ease; line-height:1.5; }
+    .settings-textarea:focus { border-color:rgba(0,212,232,0.35); }
+    .settings-textarea::placeholder, .settings-input::placeholder { font-style:italic; color:rgba(255,255,255,0.28); }
+    .settings-input { width:100%; max-width:300px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:0.5rem; color:#fafafa; font-size:12px; font-family:'Inter',sans-serif; padding:7px 10px; outline:none; transition:border-color 200ms ease; }
+    .settings-input:focus { border-color:rgba(0,212,232,0.35); }
+    .settings-select { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:0.5rem; color:#fafafa; font-size:12px; font-family:'Inter',sans-serif; padding:6px 10px; outline:none; cursor:pointer; min-width:180px; }
+    .settings-select:focus { border-color:rgba(0,212,232,0.35); }
+    /* ── Custom dropdown (contrast, etc.) ── */
+    .cust-dd { position:relative; display:inline-block; }
+    .cust-dd-btn { display:flex; align-items:center; justify-content:space-between; gap:16px; min-width:180px; padding:7px 12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fafafa; font-size:12px; font-family:'Inter',sans-serif; cursor:pointer; transition:border-color 150ms ease; white-space:nowrap; }
+    .cust-dd-btn:hover { border-color:rgba(0,212,232,0.35); }
+    .cust-dd-arrow { font-size:9px; opacity:0.45; transition:transform 150ms ease; }
+    .cust-dd.open .cust-dd-arrow { transform:rotate(180deg); }
+    .cust-dd-panel { position:absolute; top:calc(100% + 4px); left:0; min-width:180px; background:rgba(6,10,22,0.97); border:1px solid rgba(0,212,232,0.2); border-radius:12px; padding:5px; z-index:130; box-shadow:0 16px 40px rgba(0,0,0,0.85); opacity:0; pointer-events:none; margin-top:6px; transition:opacity 160ms ease, margin-top 160ms ease; }
+    .cust-dd.open .cust-dd-panel { opacity:1; pointer-events:all; margin-top:0; }
+    .cust-dd-item { display:flex; align-items:center; justify-content:space-between; padding:7px 10px; border-radius:8px; font-size:12px; color:rgba(255,255,255,0.6); cursor:pointer; transition:all 140ms ease; }
+    .cust-dd-item:hover { background:rgba(0,212,232,0.09); color:#fafafa; }
+    .cust-dd-item.active { color:#00d4e8; background:rgba(0,212,232,0.06); }
+    .cust-dd-check { font-size:10px; color:#00d4e8; visibility:hidden; }
+    .cust-dd-item.active .cust-dd-check { visibility:visible; }
+    .palette-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+    .palette-swatch { width:32px; height:32px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:all 180ms ease; position:relative; flex-shrink:0; }
+    .palette-swatch:hover { transform:scale(1.15); }
+    .palette-swatch.selected { border-color:#fff; box-shadow:0 0 0 3px rgba(255,255,255,0.2); transform:scale(1.12); }
+    .palette-swatch.selected::after { content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; font-weight:700; }
+  </style>
+  <style>
+    /* ══════════════════════════════════════════════════════
+       OVERSEER TAB  (sandbox layer) — management-layer health view
+       ══════════════════════════════════════════════════════ */
+    .ov-hero { display:flex; align-items:center; gap:20px; flex-wrap:wrap; padding:22px 24px; border-radius:var(--r);
+      background:radial-gradient(ellipse 80% 120% at 0% 0%,rgba(16,185,129,0.05),transparent 60%),#111111;
+      border:1px solid var(--border); }
+    .ov-hero.s-warn { background:radial-gradient(ellipse 80% 120% at 0% 0%,rgba(245,158,11,0.07),transparent 60%),#111111; border-color:rgba(245,158,11,0.2); }
+    .ov-hero.s-err  { background:radial-gradient(ellipse 80% 120% at 0% 0%,rgba(239,68,68,0.08),transparent 60%),#111111; border-color:rgba(239,68,68,0.25); }
+    .ov-verdict { font-size:40px; font-weight:300; line-height:1; letter-spacing:-0.01em; font-variant-numeric:tabular-nums; }
+    .ov-verdict.s-ok   { color:var(--long);  text-shadow:0 0 24px rgba(34,197,94,0.3); }
+    .ov-verdict.s-warn { color:var(--wait);  text-shadow:0 0 24px rgba(245,158,11,0.3); }
+    .ov-verdict.s-err  { color:var(--short); text-shadow:0 0 24px rgba(239,68,68,0.3); }
+    .ov-eyebrow { font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--dim); margin-bottom:5px; }
+    .ov-hero-meta { margin-left:auto; display:flex; flex-direction:column; gap:5px; align-items:flex-end; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; }
+    .ov-model-badge { font-size:9px; padding:2px 8px; border-radius:100px; background:rgba(0,212,232,0.08); border:1px solid rgba(0,212,232,0.2); color:#00d4e8; letter-spacing:0.05em; }
+    .ov-group-label { font-size:10px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--dim); margin:4px 0 2px; }
+    .ov-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px; }
+    .ov-check { background:#111111; border:1px solid var(--border); border-left:2px solid var(--dim); border-radius:var(--r); padding:13px 15px; display:flex; flex-direction:column; gap:7px; }
+    .ov-check.s-ok   { border-left-color:var(--long); }
+    .ov-check.s-warn { border-left-color:var(--wait); }
+    .ov-check.s-err  { border-left-color:var(--short); }
+    .ov-check-top { display:flex; align-items:center; gap:7px; }
+    .ov-check-lab { font-size:11px; font-weight:600; letter-spacing:0.04em; color:rgba(255,255,255,0.75); }
+    .ov-check-val { font-size:20px; font-weight:300; line-height:1; color:#fafafa; font-variant-numeric:tabular-nums; }
+    .ov-check-val.s-ok   { color:var(--long); }
+    .ov-check-val.s-warn { color:var(--wait); }
+    .ov-check-val.s-err  { color:var(--short); }
+    .ov-check-sub { font-size:10px; color:var(--dim); display:flex; gap:8px; flex-wrap:wrap; font-variant-numeric:tabular-nums; }
+    .ov-check-sub b { color:rgba(255,255,255,0.6); font-weight:600; }
+    .ov-check-note { font-size:10px; color:var(--wait); line-height:1.4; }
+    .ov-check.s-err .ov-check-note { color:var(--short); }
+    .ov-digest { background:#111111; border:1px solid var(--border); border-radius:var(--r); padding:18px 20px; }
+    .ov-digest-text { font-size:13px; line-height:1.65; color:rgba(255,255,255,0.78); white-space:pre-line; }
+    .ov-applied-row { font-size:11px; color:rgba(255,255,255,0.6); padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.03); font-variant-numeric:tabular-nums; }
+    /* Samwise mini overseer card */
+    .ov-mini { cursor:pointer; transition:border-color var(--transition); }
+    .ov-mini:hover { border-color:var(--border-hover); }
+    .ov-mini-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .ov-mini-digest { font-size:10px; color:var(--dim); line-height:1.5; margin-top:8px;
+      display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  </style>
+  <style>
+    /* ========== COMMAND PALETTE — Grok-style / raycast sleek ========== */
+    #cmd-overlay { position: fixed; inset: 0; z-index: 300; display: none; align-items: flex-start; justify-content: center; padding-top: 14vh; background: rgba(0,0,0,0.65); backdrop-filter: blur(6px); }
+    #cmd-overlay.open { display: flex; }
+    #cmd-box { width: min(620px, 92vw); background: #0f1117; border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,0.75), 0 0 0 1px rgba(16,185,129,0.1); overflow: hidden; }
+    #cmd-input { width: 100%; background: transparent; border: none; color: #fafafa; font-size: 15px; padding: 16px 18px; outline: none; font-family: 'Inter', system-ui, sans-serif; }
+    #cmd-input::placeholder { color: #555; }
+    .cmd-list { max-height: 340px; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.06); }
+    .cmd-item { display: flex; align-items: center; gap: 12px; padding: 9px 16px; font-size: 13px; cursor: pointer; color: rgba(255,255,255,0.75); }
+    .cmd-item:hover, .cmd-item.selected { background: rgba(16,185,129,0.08); color: #fff; }
+    .cmd-item .k { margin-left: auto; font-size: 10px; color: var(--dim); background: rgba(255,255,255,0.05); padding: 1px 6px; border-radius: 4px; }
+    .cmd-section { font-size: 10px; letter-spacing: 0.12em; color: var(--dim); padding: 8px 16px 4px; text-transform: uppercase; }
+  </style>
+  <style>
+    /* extra polish for dev */
+    .info-card:hover, .card-static:hover { box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(16,185,129,.07); transform: translateY(-1px); transition: transform .12s ease, box-shadow .12s ease; }
+    .coin-card { transition: box-shadow .2s ease, transform .1s ease, border-color .15s; }
+    .coin-card:hover { transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+<div class="mesh-bg"></div>
+<div class="sandbox-badge" style="background:rgba(184,0,94,0.15);border-color:rgba(184,0,94,0.4);color:#ff9dd6;">⚗ SANDBOX · /dev — GROK MODE ON</div>
+
+<div id="app">
+  <header>
+    <div class="header-inner">
+      <div class="flex items-center gap-2 flex-shrink-0"><div class="brand-dot"></div><span class="brand">SAMWISE GAM.ETH</span><span style="font-size:9px;opacity:.35;margin-left:2px;letter-spacing:1px;">MAX TRUTH · NO HOPIUM</span></div>
+      <div class="tab-nav flex-shrink-0">
+        <button class="tab-btn active" id="btn-samwise" onclick="switchTab('samwise')">⬡ Samwise</button>
+        <button class="tab-btn" id="btn-overseer" onclick="switchTab('overseer')">👁 Overseer</button>
+        <button class="tab-btn" id="btn-orc" onclick="switchTab('orc')">🦙 Orc</button>
+        <button class="tab-btn" id="btn-hermes" onclick="switchTab('hermes')">🧠 RL</button>
+        <button class="tab-btn" id="btn-chat" onclick="switchTab('chat')">💬 Chat</button>
+        <button class="tab-btn" id="btn-lab" onclick="switchTab('lab')">🧪 Lab</button>
+        <a href="/grok" target="_blank" class="tab-btn" style="text-decoration:none;color:#00f0ff;border:1px solid #00f0ff">GROK FLASH</a>
+      </div>
+      <div class="ticker-wrap"><div class="ticker-track" id="ticker-track"></div></div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="nzclock"><span id="nzclock">--:--:--</span> <span style="color:var(--dim);font-size:10px;">NZ</span></div>
+        <div class="hbadge"><div class="hdot ok" style="margin:0;"></div>FEED LIVE</div>
+        <span style="font-size:9px;color:rgba(0,212,232,0.5);letter-spacing:0.08em;font-family:monospace;">v{{ version }}</span>
+        <span id="feed-age" style="font-size:10px;color:rgba(255,255,255,0.35);letter-spacing:0.05em;">feed: --</span>
+        <div class="equity-pill" id="equity-pill">$267</div>
+        <button class="ctrl active" id="start-session">▶</button>
+        <button class="ctrl" id="refresh-data">↻</button>
+        <button class="ctrl" id="btn-mute">🔊</button>
+        <button class="ctrl" onclick="openSettingsModal()" title="Settings" id="settings-gear-btn">⚙</button>
+        <div class="status-pill"><div class="hdot ok" style="margin:0;"></div>NOMINAL</div>
+        <button onclick="openCmdPalette()" title="Command Palette (⌘K / Ctrl+K)" class="ctrl" style="font-size:10px;letter-spacing:0.5px;">⌘K</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Samwise Tab -->
+  <div id="samwise-tab" class="tab-panel active">
+    <div class="sw-layout">
+      <div class="sw-left">
+        <div style="font-family:'Uncial Antiqua',serif;font-size:15px;color:var(--accent);letter-spacing:0.05em;padding:2px 0 10px;text-shadow:0 0 16px rgba(16,185,129,0.35),0 1px 3px rgba(0,0,0,0.8);">⬡ Samwise Gam.Eth</div>
+        <div class="section-label" style="padding:0 0 6px;opacity:0.5;">Signals</div>
+        <div class="card coin-card v-wait" id="coin-BTC" onclick="selectCoin('BTC')" style="cursor:pointer;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;"><span class="coin-name">BTC/USD</span><div style="text-align:right;"><div class="coin-price" id="price-BTC">$--</div><div class="coin-chg" id="chg-BTC">--</div></div></div>
+          <div style="display:flex;align-items:center;gap:6px;"><span class="verdict v-wait" id="verdict-badge-BTC">🙄 <span style="font-size:12px;font-weight:600;" id="verdict-text-BTC">WAIT</span></span><span class="go-pill long" id="go-badge-BTC" style="display:none">GO</span><span class="conf-pct" id="conf-BTC"></span></div>
+          <svg class="cc-spark" viewBox="0 0 200 18"><polyline id="spark-BTC" points="" fill="none" stroke="#22c55e" stroke-width="1.5"/></svg>
+          <div class="htf-row" id="htf-BTC"><span class="htf-tf">1h <b>--</b></span><span class="htf-tf">4h <b>--</b></span></div>
+          <div class="conf-row" id="conf-row-BTC"><span class="conf-dot c-pending" id="cr-sig-BTC"><span class="dot"></span>SIG</span><span class="conf-dot c-pending" id="cr-orc-BTC"><span class="dot"></span>ORC</span><span class="conf-dot c-pending" id="cr-rl-BTC"><span class="dot"></span>RL</span></div>
+        </div>
+        <div class="card coin-card v-wait" id="coin-ETH" onclick="selectCoin('ETH')" style="cursor:pointer;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;"><span class="coin-name">ETH/USD</span><div style="text-align:right;"><div class="coin-price" id="price-ETH">$--</div><div class="coin-chg" id="chg-ETH">--</div></div></div>
+          <div style="display:flex;align-items:center;gap:6px;"><span class="verdict v-wait" id="verdict-badge-ETH">🙄 <span id="verdict-text-ETH">WAIT</span></span><span class="conf-pct" id="conf-ETH"></span></div>
+          <svg class="cc-spark" viewBox="0 0 200 18"><polyline id="spark-ETH" points="" fill="none" stroke="#f59e0b" stroke-width="1.5"/></svg>
+          <div class="htf-row" id="htf-ETH"><span class="htf-tf">1h <b>--</b></span><span class="htf-tf">4h <b>--</b></span></div>
+          <div class="conf-row" id="conf-row-ETH"><span class="conf-dot c-pending" id="cr-sig-ETH"><span class="dot"></span>SIG</span><span class="conf-dot c-pending" id="cr-orc-ETH"><span class="dot"></span>ORC</span><span class="conf-dot c-pending" id="cr-rl-ETH"><span class="dot"></span>RL</span></div>
+        </div>
+        <div class="card coin-card v-wait" id="coin-SOL" onclick="selectCoin('SOL')" style="cursor:pointer;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;"><span class="coin-name">SOL/USD</span><div style="text-align:right;"><div class="coin-price" id="price-SOL">$--</div><div class="coin-chg" id="chg-SOL">--</div></div></div>
+          <div style="display:flex;align-items:center;gap:6px;"><span class="verdict v-wait" id="verdict-badge-SOL">🙄 <span id="verdict-text-SOL">WAIT</span></span><span class="conf-pct" id="conf-SOL"></span></div>
+          <svg class="cc-spark" viewBox="0 0 200 18"><polyline id="spark-SOL" points="" fill="none" stroke="#ef4444" stroke-width="1.5"/></svg>
+          <div class="htf-row" id="htf-SOL"><span class="htf-tf">1h <b>--</b></span><span class="htf-tf">4h <b>--</b></span></div>
+          <div class="conf-row" id="conf-row-SOL"><span class="conf-dot c-pending" id="cr-sig-SOL"><span class="dot"></span>SIG</span><span class="conf-dot c-pending" id="cr-orc-SOL"><span class="dot"></span>ORC</span><span class="conf-dot c-pending" id="cr-rl-SOL"><span class="dot"></span>RL</span></div>
+        </div>
+        <div class="divider"></div>
+        <div class="info-card">
+          <span class="section-label">Fear &amp; Greed</span>
+          <div class="fg-number" id="fg-number">—</div>
+          <div style="font-size:11px;text-align:center;color:var(--short);font-weight:500;margin-bottom:6px;" id="fg-label">Loading…</div>
+          <div class="fg-gauge"></div>
+          <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--dim);"><span>Fear</span><span>Neutral</span><span>Greed</span></div>
+        </div>
+      </div>
+      <div class="col-resizer" id="resizer-left"></div>
+      <div class="sw-center">
+        <div class="section-label" style="padding:2px 0 6px;">Signal Detail</div>
+        <div id="signal-detail-container"></div>
+      </div>
+      <div class="col-resizer" id="resizer-right"></div>
+      <div class="sw-right">
+        <div class="info-card ov-mini" id="sw-overseer-mini" onclick="switchTab('overseer')" title="Open Overseer">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="section-label" style="margin:0;">👁 Overseer</span>
+            <div class="ov-mini-dot hdot warn" id="sw-ov-dot" style="margin-left:auto;"></div>
+            <span style="font-size:11px;font-weight:600;letter-spacing:0.04em;color:var(--dim);" id="sw-ov-status">checking…</span>
+          </div>
+          <div class="ov-mini-digest" id="sw-ov-digest">awaiting overseer report…</div>
+        </div>
+        <div class="info-card">
+          <span class="section-label">Market Context</span>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">
+            <div class="signal-block"><span class="signal-label" style="width:88px;">F&amp;G Index</span><span class="signal-val bear" id="fg-value">--</span></div>
+            <div class="signal-block"><span class="signal-label" style="width:88px;">BTC Dom</span><span class="signal-val" id="btc-dom">--</span></div>
+            <div class="signal-block"><span class="signal-label" style="width:88px;">BTC OI</span><span class="signal-val" id="oi-value">--</span></div>
+            <div class="signal-block"><span class="signal-label" style="width:88px;">Funding/hr</span><span class="signal-val neut" id="funding-label">--</span></div>
+          </div>
+        </div>
+        <div class="info-card">
+          <span class="section-label">💰 My Account · HL</span>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:11px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim);">Equity</span><span class="pos-num" id="hl-equity">--</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim);">Today P&L</span><span id="hl-today-pnl" style="color:rgba(255,255,255,0.65);">--</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim);">Fees Paid</span><span id="hl-today-fees" style="color:var(--short);">--</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim);">Trades Today</span><span id="hl-today-trades" style="color:rgba(255,255,255,0.65);">--</span></div>
+            <div class="divider" style="margin:4px 0;"></div>
+            <div id="hl-positions" style="font-size:10px;color:var(--dim);">Loading…</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <span class="section-label">🦙 Orc Summary</span>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:11px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim);">Session P&L</span> <span class="pos-num" id="session-pnl">--</span></div>
+            <div class="divider" style="margin:4px 0;"></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim);">Trades</span> <span style="color:rgba(255,255,255,0.65);" id="session-trades">--</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim);">Win Rate</span> <span class="pos-num" id="session-winrate">--%</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim);">Consec. Losses</span> <span class="pos-num" id="session-consec">-- / 3</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--dim);">Fear Factor</span> <span style="color:rgba(255,255,255,0.5);font-variant-numeric:tabular-nums;" id="session-fear">--</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overseer Tab — AI management layer (DeepSeek/Mistral) watching ORC + RL -->
+  <div id="overseer-tab" class="tab-panel" style="flex-direction:column;">
+    <div class="orc-scroll"><div class="orc-inner">
+      <div class="ov-hero" id="ov-hero">
+        <div>
+          <div class="ov-eyebrow">Overseer Verdict</div>
+          <div class="ov-verdict s-warn" id="ov-verdict">— —</div>
+        </div>
+        <div class="ov-hero-meta">
+          <span class="ov-model-badge" id="ov-model">model —</span>
+          <span id="ov-asof">as of —</span>
+          <span id="ov-checks-summary" style="color:rgba(255,255,255,0.5);"></span>
+        </div>
+      </div>
+
+      <div>
+        <div class="ov-group-label">🦙 ORC — mathematical process</div>
+        <div class="ov-grid" id="ov-grid-orc"></div>
+      </div>
+
+      <div>
+        <div class="ov-group-label">🧠 RL Policy — per-coin reads</div>
+        <div class="ov-grid" id="ov-grid-rl"></div>
+      </div>
+
+      <div>
+        <div class="ov-group-label">⚙ System</div>
+        <div class="ov-grid" id="ov-grid-sys"></div>
+      </div>
+
+      <div class="ov-digest">
+        <span class="section-label">🧾 Plain-English Digest</span>
+        <div class="ov-digest-text" id="ov-digest" style="margin-top:10px;">awaiting overseer report…</div>
+      </div>
+
+      <div class="card-static" style="padding:16px 20px;">
+        <div class="panel-heading">Applied Changes — Phase 3 active tuning</div>
+        <div id="ov-applied" style="font-size:11px;color:var(--dim);">none</div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Orc Tab – Live Shadow Data (no sprites) -->
+  <div id="orc-tab" class="tab-panel" style="flex-direction:column;">
+    <div class="orc-scroll">
+      <div class="orc-inner">
+        <div class="orc-hero">
+          <div class="orc-hero-item"><div class="hero-label">Equity</div><div class="hero-num pos" id="orc-equity">--</div></div>
+          <div class="orc-hero-divider"></div>
+          <div class="orc-hero-item"><div class="hero-label">Day P&L</div><div class="hero-num pos" id="orc-pnl">--</div></div>
+          <div class="orc-hero-divider"></div>
+          <div class="orc-hero-item"><div class="hero-label">Win Rate</div><div class="hero-num" id="orc-winrate">--</div></div>
+          <div class="orc-hero-divider"></div>
+          <div class="orc-hero-item"><div class="hero-label">Profit Factor</div><div class="hero-num" id="orc-profitfactor">--</div></div>
+          <div class="orc-hero-divider"></div>
+          <div class="orc-hero-item"><div class="hero-label">Max Drawdown</div><div class="hero-num neg" id="orc-maxdd">--</div></div>
+        </div>
+        <div class="card-static" style="padding:16px 20px;">
+          <div class="orc-curve-meta"><span class="section-label">Equity Curve</span><span style="font-size:10px;color:var(--dim);" id="eq-curve-meta">accumulating trades…</span></div>
+          <svg id="eq-curve-svg" viewBox="0 0 600 48" preserveAspectRatio="none" style="width:100%;height:48px;">
+            <defs><linearGradient id="eq-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.15"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient></defs>
+            <polygon id="eq-fill" points="0,48 600,48" fill="url(#eq-grad)"/>
+            <polyline id="eq-line" points="" fill="none" stroke="#10b981" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="card-static" style="padding:16px 20px;">
+          <div class="panel-heading">Open Positions</div>
+          <table class="data-table"><thead><tr><th>Coin</th><th>Dir</th><th>Entry</th><th>Size</th><th>Stop</th><th>TP</th><th>Unrealized</th></tr></thead><tbody id="open-positions-body"></tbody></table>
+          <div class="panel-heading" style="margin-top:16px;">Recent Closed Trades</div>
+          <table class="data-table"><thead><tr><th>Coin</th><th>Dir</th><th>In</th><th>Out</th><th>Entry $</th><th>Exit $</th><th>PnL</th><th>Reason</th></tr></thead><tbody id="closed-trades-body"></tbody></table>
+          <div style="margin-top:10px;font-size:10px;color:var(--dim);" id="orc-rules">rules loading...</div>
+        </div>
+        <div class="diag-grid">
+          <div class="card-static" style="padding:16px 20px;"><div class="panel-heading">Exit Reasons — lifetime</div><div id="exit-reasons">--</div></div>
+          <div class="card-static" style="padding:16px 20px;"><div class="panel-heading">Win Rate by Confidence</div><div id="conf-winrate">--</div></div>
+        </div>
+        <div class="card-static" style="padding:12px 20px;">
+          <div class="health-strip"><div class="health-item"><div class="hdot ok"></div><span id="orc-status">ORC RUNNING</span></div><div class="health-item">heartbeat <span id="heartbeat-time">--:--:--</span></div></div>
+          <div class="errlog-toggle" onclick="toggleErrLog()"><span id="err-toggle" style="font-size:9px;">▶</span><span>Error Log</span></div>
+          <div class="errlog-body" id="err-log-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hermes Tab -->
+  <div id="hermes-tab" class="tab-panel" style="flex-direction:column;">
+    <div class="orc-scroll"><div class="orc-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div style="font-family:'Uncial Antiqua',serif;font-size:24px;color:var(--accent);text-shadow:0 0 16px rgba(16,185,129,0.35);">🧠 The RL Project</div>
+        <div id="rl-status-pill" class="status-pill"><div class="hdot warn"></div>checking…</div>
+        <div style="font-size:11px;color:var(--dim);">PPO · 1h · independent read · paper only</div>
+      </div>
+
+      <div class="info-card">
+        <span class="section-label">Independent 1h Reads</span>
+        <div id="rl-reads-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;"></div>
+      </div>
+
+      <div class="diag-grid">
+        <div class="info-card">
+          <span class="section-label">Model</span>
+          <div id="rl-model-body" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+        <div class="info-card">
+          <span class="section-label">Last Training Run</span>
+          <div id="rl-training-body" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <span class="section-label">Shadow Reads · paper track record</span>
+        <div id="rl-log-summary" style="margin-top:10px;"></div>
+        <table class="data-table" style="margin-top:8px;"><thead><tr><th>Time</th><th>Coin</th><th>Read</th><th>Conf</th></tr></thead><tbody id="rl-log-body"></tbody></table>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Chat Tab -->
+  <div id="chat-tab" class="tab-panel" style="flex-direction:column;">
+    <div class="chat-tab-wrap">
+      <!-- Top bar: model picker + live context strip -->
+      <div class="chat-topbar">
+        <div class="model-picker" id="model-picker">
+          <button class="model-pill" id="model-pill-btn" onclick="toggleModelMenu(event)">
+            <span id="model-pill-label">mistral:latest 🖥</span>
+            <span class="model-pill-arrow">▾</span>
+          </button>
+          <div class="model-dropdown" id="model-dropdown">
+            <div class="model-group-label">Claude API</div>
+            <div class="model-option" data-model-id="haiku" onclick="pickModel('haiku','Claude Haiku ✦')">Claude Haiku ✦ <span class="model-badge api">API</span></div>
+            <div class="model-option" data-model-id="sonnet" onclick="pickModel('sonnet','Claude Sonnet ◈')">Claude Sonnet ◈ <span class="model-badge api">API · deep</span></div>
+            <div id="ollama-group" style="display:none;">
+              <div class="model-divider"></div>
+              <div class="model-group-label">Local · Ollama</div>
+              <div id="ollama-model-list"></div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-context-strip" id="chat-context-strip">
+          <span style="opacity:0.3;">no active signal</span>
+        </div>
+        <button class="chat-clear-btn" onclick="clearChatHistory()" title="Clear conversation">↺ clear</button>
+      </div>
+
+      <!-- Message history -->
+      <div class="chat-msgs" id="chat-messages">
+        <div class="msg-wrap bot">
+          <div class="msg-sender">Samwise</div>
+          <div class="msg bot">Samwise online. Signal context active — monitoring BTC, ETH, SOL.</div>
+        </div>
+      </div>
+      <div class="mic-interim" id="mic-interim" style="padding:2px 20px;"></div>
+
+      <!-- Input bar -->
+      <div class="chat-input-bar">
+        <textarea class="chat-textarea" id="chat-input"
+          placeholder="Ask Samwise… (Shift+Enter for newline, !deep for Sonnet)"
+          rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
+          oninput="autoGrowTextarea(this)"></textarea>
+        <div class="chat-btn-group">
+          <button class="mic-btn" id="mic-btn" onclick="toggleVoice()" title="Voice chat">🎙</button>
+          <button class="mic-btn" id="mute-btn" onclick="toggleMute()" title="Mute mic" style="display:none;">🔊</button>
+          <button class="mic-btn" id="autotalk-btn" onclick="toggleAutoTalk()" title="Auto-talk" style="display:none;">💬</button>
+          <button class="chat-send-btn" onclick="sendChat()" title="Send">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAB Tab — Dev Sandbox playground (reason: experiment without touching live) -->
+  <div id="lab-tab" class="tab-panel" style="flex-direction:column;padding:20px 24px;overflow:auto;">
+    <div style="max-width:1080px;margin:0 auto;width:100%;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <div style="font-family:'Uncial Antiqua',serif;font-size:22px;color:#10b981;">🧪 LAB — Sandbox Experiments</div>
+        <span style="font-size:10px;color:#666;">pure client-side · safe to break things</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+        <!-- Signal Playground -->
+        <div class="card-static" style="padding:18px;">
+          <div class="panel-heading" style="margin-bottom:10px;">Signal Playground</div>
+          <div style="font-size:11px;color:var(--dim);margin-bottom:10px;">Drag to simulate sub-signal strength. See how verdict + conf would shift.</div>
+          <div id="lab-sliders"></div>
+          <div style="margin-top:14px;font-size:12px;">
+            <div>Simulated verdict: <span id="lab-verdict" style="font-weight:700;">WAIT</span> <span id="lab-conf" style="color:#666;"></span></div>
+            <button onclick="applyLabSignal()" class="ctrl" style="margin-top:8px;font-size:11px;">APPLY TO PREVIEW (Samwise tab)</button>
+            <button onclick="resetLab()" class="ctrl" style="font-size:11px;">RESET</button>
+          </div>
+        </div>
+
+        <!-- Depth / Flow Viz -->
+        <div class="card-static" style="padding:18px;">
+          <div class="panel-heading" style="margin-bottom:8px;">Orderflow Depth (mock + live bias)</div>
+          <canvas id="lab-depth" width="380" height="140" style="width:100%;height:140px;background:#0a0a0a;border-radius:6px;"></canvas>
+          <div style="margin-top:8px;font-size:10px;color:var(--dim);display:flex;gap:12px;">
+            <span>OB Bias: <b id="lab-ob-bias">--</b></span>
+            <span>Refresh from live: <button onclick="updateLabDepth()" class="ctrl" style="font-size:10px;padding:1px 7px;">↻</button></span>
+          </div>
+        </div>
+
+        <!-- Quick Grok Tools -->
+        <div class="card-static" style="padding:18px;grid-column:1 / -1;">
+          <div class="panel-heading">Grok Quick Tools</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            <button onclick="quickAction('brief')" class="ctrl">📣 Force Market Brief</button>
+            <button onclick="quickAction('coin-btc')" class="ctrl">⬡ Lock BTC</button>
+            <button onclick="quickAction('coin-eth')" class="ctrl">⬡ Lock ETH</button>
+            <button onclick="quickAction('coin-sol')" class="ctrl">⬡ Lock SOL</button>
+            <button onclick="quickAction('refresh')" class="ctrl">↻ Refresh All Feeds</button>
+            <button onclick="quickAction('overseer')" class="ctrl">👁 Pull Overseer Now</button>
+            <button onclick="quickAction('trade-card')" class="ctrl">🧾 Show Sample Trade Card</button>
+            <button onclick="quickAction('toggle-vhs')" class="ctrl">📼 VHS Overlay</button>
+          </div>
+          <div style="margin-top:10px;font-size:10px;color:#555;">These only affect the sandbox view. Purely for feeling the flow faster.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal — Claude-style sidebar layout -->
+<div id="settings-modal-overlay" onclick="if(event.target===this)closeSettingsModal()">
+  <div id="settings-modal">
+    <div class="settings-modal-hdr">
+      <span style="font-family:'Uncial Antiqua',serif;font-size:16px;color:#00d4e8;letter-spacing:0.05em;text-shadow:0 0 12px rgba(0,212,232,0.35);">⚙ Settings</span>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:10px;color:var(--dim);letter-spacing:0.04em;">no restart required</span>
+        <button class="ctrl" onclick="closeSettingsModal()" style="font-size:13px;padding:0 9px;">✕</button>
+      </div>
+    </div>
+    <div class="settings-body">
+      <div class="settings-sidebar">
+        <div class="settings-sidebar-section">Main</div>
+        <div class="settings-nav-item active" onclick="switchSettingsTab('general')">⬡ General</div>
+        <div class="settings-nav-item" onclick="switchSettingsTab('preferences')">⚙ Preferences</div>
+        <div class="settings-nav-item" onclick="switchSettingsTab('sound')">🔊 Sound &amp; Video</div>
+        <div class="settings-nav-item" onclick="switchSettingsTab('personality')">🎭 Personality</div>
+        <div class="settings-sidebar-section">Account</div>
+        <div class="settings-nav-item" onclick="switchSettingsTab('usage')">📊 Usage</div>
+        <div class="settings-nav-item" onclick="switchSettingsTab('security')">🔒 Security</div>
+      </div>
+      <div class="settings-content">
+
+        <div id="stab-general" class="settings-tab active">
+          <div class="settings-tab-title">General</div>
+          <div class="settings-section-label">Your Name</div>
+          <p style="font-size:11px;color:var(--dim);margin-bottom:8px;">What should Sam call you?</p>
+          <input id="st-user_name" type="text" class="settings-input" placeholder="e.g. Alex">
+          <div class="settings-section-label" style="margin-top:20px;">Brief Introduction</div>
+          <p style="font-size:11px;color:var(--dim);margin-bottom:8px;">A brief intro for Sam to get to know you a little.</p>
+          <textarea id="st-user_intro" class="settings-textarea" placeholder="e.g. I'm a solo crypto trader based in New Zealand. I trade BTC, ETH and SOL on Hyperliquid. I'm direct, I move fast, and I need clean calls."></textarea>
+        </div>
+
+        <div id="stab-preferences" class="settings-tab">
+          <div class="settings-tab-title">Preferences</div>
+
+          <div class="settings-section-label">Display</div>
+          <div class="cust-dd" id="dd-contrast">
+            <button class="cust-dd-btn" onclick="toggleDD('contrast',event)">
+              <span id="dd-contrast-label">Default</span>
+              <span class="cust-dd-arrow">▾</span>
+            </button>
+            <div class="cust-dd-panel" id="dd-contrast-panel">
+              <div class="cust-dd-item active" onclick="pickDD('contrast','default','Default')">Default <span class="cust-dd-check">✓</span></div>
+              <div class="cust-dd-item" onclick="pickDD('contrast','low','Low Contrast')">Low Contrast <span class="cust-dd-check">✓</span></div>
+              <div class="cust-dd-item" onclick="pickDD('contrast','high','High Contrast')">High Contrast <span class="cust-dd-check">✓</span></div>
+              <div class="cust-dd-item" onclick="pickDD('contrast','dull','Dull')">Dull <span class="cust-dd-check">✓</span></div>
+            </div>
+          </div>
+          <input type="hidden" id="st-contrast" value="default">
+          <p style="font-size:10px;color:var(--dim);font-style:italic;margin-top:5px;">not wired yet</p>
+
+          <div class="settings-section-label" style="margin-top:20px;">Colour Scheme</div>
+          <div class="palette-row" id="palette-row">
+            <div class="palette-swatch selected" data-scheme="teal"   title="Teal"    style="background:#00d4e8;"></div>
+            <div class="palette-swatch"          data-scheme="ember"  title="Ember"   style="background:#f97316;"></div>
+            <div class="palette-swatch"          data-scheme="crimson" title="Crimson" style="background:#ef4444;"></div>
+            <div class="palette-swatch"          data-scheme="gold"   title="Gold"    style="background:#eab308;"></div>
+            <div class="palette-swatch"          data-scheme="mint"   title="Mint"    style="background:#10b981;"></div>
+            <div class="palette-swatch"          data-scheme="frost"  title="Frost"   style="background:#94a3b8;"></div>
+          </div>
+          <p style="font-size:10px;color:var(--dim);font-style:italic;margin-top:5px;">not wired yet</p>
+
+          <div style="height:1px;background:rgba(255,255,255,0.07);margin:20px 0;"></div>
+          <div class="settings-section-label">ORC Params</div>
+          <div class="settings-field-row"><span>GO conf</span><input id="st-go_conf" type="number" step="0.01" class="chat-input"></div>
+          <div class="settings-field-row"><span>Cooldown min</span><input id="st-cooldown_min" type="number" step="1" class="chat-input"></div>
+          <div class="settings-field-row"><span>Vol gate</span><input id="st-vol_threshold" type="number" step="0.0001" class="chat-input"></div>
+          <div class="settings-field-row"><span>Funding thr</span><input id="st-funding_threshold" type="number" step="0.000001" class="chat-input"></div>
+          <div class="settings-field-row"><span>HTF tailwind</span><input id="st-htf_tailwind" type="number" step="0.05" class="chat-input"></div>
+          <div class="settings-field-row"><span>HTF headwind</span><input id="st-htf_headwind" type="number" step="0.05" class="chat-input"></div>
+        </div>
+
+        <div id="stab-sound" class="settings-tab">
+          <div class="settings-tab-title">Sound &amp; Video</div>
+          <div class="settings-section-label">TTS</div>
+          <div class="settings-field-row"><span>TTS Speed</span><input id="st-tts_speed" type="number" step="0.1" min="0.5" max="2.0" class="chat-input" placeholder="1.0"></div>
+          <div class="settings-field-row"><span>Voice ID</span><input id="st-tts_voice_id" type="text" class="chat-input" placeholder="ElevenLabs UUID"></div>
+          <p class="settings-placeholder" style="margin-top:14px;">Video and display options — coming next.</p>
+        </div>
+
+        <div id="stab-personality" class="settings-tab">
+          <div class="settings-tab-title">Personality</div>
+          <div class="settings-section-label">Identity</div>
+          <div class="settings-field-row"><span>Name</span><input id="st-identity_name" type="text" class="chat-input" placeholder="Samwise"></div>
+          <div class="settings-field-row"><span>Demeanor</span><input id="st-demeanor" type="text" class="chat-input" placeholder="e.g. blunt"></div>
+          <p class="settings-placeholder" style="margin-top:14px;">Persona tuning — coming next.</p>
+        </div>
+
+        <div id="stab-usage" class="settings-tab">
+          <div class="settings-tab-title">Usage</div>
+          <div class="settings-section-label">LLM</div>
+          <div class="settings-field-row"><span>Temperature</span><input id="st-temperature" type="number" step="0.01" min="0" max="1" class="chat-input" placeholder="0.3"></div>
+          <div class="settings-field-row"><span>Max Tokens</span><input id="st-max_tokens" type="number" step="1" min="64" max="4000" class="chat-input" placeholder="1024"></div>
+          <div class="settings-field-row"><span>Chat Temp</span><input id="st-chat_temperature" type="number" step="0.01" min="0" max="1" class="chat-input" placeholder="0.3"></div>
+          <div class="settings-field-row"><span>Chat Tokens</span><input id="st-chat_max_tokens" type="number" step="1" min="64" max="4000" class="chat-input" placeholder="300"></div>
+          <p class="settings-placeholder" style="margin-top:14px;">Telemetry and usage stats — coming next.</p>
+        </div>
+
+        <div id="stab-security" class="settings-tab">
+          <div class="settings-tab-title">Security</div>
+          <p class="settings-placeholder">API keys and access controls — coming next.</p>
+        </div>
+
+      </div>
+    </div>
+    <div class="settings-footer">
+      <button class="send-btn" onclick="saveAllSettings()">💾 Save</button>
+      <span id="st-save-msg" style="color:var(--dim);font-size:11px;"></span>
+    </div>
+  </div>
+</div>
+
+<!-- COMMAND PALETTE -->
+<div id="cmd-overlay" onclick="if (event.target.id==='cmd-overlay') closeCmdPalette()">
+  <div id="cmd-box" onclick="event.stopImmediatePropagation()">
+    <input id="cmd-input" placeholder="Type a command… (tabs, coins, refresh, brief, voice)" autocomplete="off" />
+    <div class="cmd-list" id="cmd-list"></div>
+  </div>
+</div>
+
+<script>
+// ── Settings modal ──
+function openSettingsModal() {
+  document.getElementById('settings-modal-overlay').classList.add('modal-open');
+  loadAllSettings();
+}
+function closeSettingsModal() {
+  document.getElementById('settings-modal-overlay').classList.remove('modal-open');
+}
+function switchSettingsTab(name) {
+  document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.settings-nav-item').forEach(n => n.classList.remove('active'));
+  const tab = document.getElementById('stab-' + name);
+  if (tab) tab.classList.add('active');
+  document.querySelectorAll('.settings-nav-item').forEach(n => {
+    if ((n.getAttribute('onclick') || '').includes("'" + name + "'")) n.classList.add('active');
+  });
+}
+async function loadAllSettings() {
+  try {
+    const r = await fetch('/settings');
+    if (!r.ok) return;
+    const d = await r.json();
+    const map = {
+      go_conf:'st-go_conf', cooldown_min:'st-cooldown_min',
+      vol_threshold:'st-vol_threshold', funding_threshold:'st-funding_threshold',
+      htf_tailwind:'st-htf_tailwind', htf_headwind:'st-htf_headwind',
+      temperature:'st-temperature', max_tokens:'st-max_tokens',
+      chat_temperature:'st-chat_temperature', chat_max_tokens:'st-chat_max_tokens',
+      tts_speed:'st-tts_speed', identity_name:'st-identity_name',
+      demeanor:'st-demeanor', tts_voice_id:'st-tts_voice_id',
+    };
+    for (const [k,id] of Object.entries(map)) {
+      const el = document.getElementById(id);
+      if (el && d[k] != null) el.value = d[k];
+    }
+  } catch(e) { console.warn('[settings] load failed', e); }
+}
+async function saveAllSettings() {
+  const keys = ['go_conf','cooldown_min','vol_threshold','funding_threshold',
+    'htf_tailwind','htf_headwind','temperature','max_tokens',
+    'chat_temperature','chat_max_tokens','tts_speed',
+    'identity_name','demeanor','tts_voice_id'];
+  const payload = {};
+  keys.forEach(k => {
+    const el = document.getElementById('st-' + k);
+    if (el && el.value !== '') payload[k] = isNaN(el.value) || el.type === 'text' ? el.value : parseFloat(el.value);
+  });
+  try {
+    const r = await fetch('/settings', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    const d = await r.json();
+    const msg = document.getElementById('st-save-msg');
+    if (msg) { msg.textContent = d.ok ? '✓ saved' : '✗ ' + (d.error||'err'); setTimeout(()=>msg.textContent='', 2500); }
+  } catch(e) {
+    const msg = document.getElementById('st-save-msg');
+    if (msg) { msg.textContent = '✗ network error'; setTimeout(()=>msg.textContent='', 2500); }
+  }
+}
+
+// ---------- Helper functions ----------
+function switchTab(tab) {
+  ['samwise','overseer','orc','hermes','chat','lab'].forEach(t => {
+    const el = document.getElementById(t+'-tab');
+    const btn = document.getElementById('btn-'+t);
+    const isActive = t === tab;
+    if (el) el.classList.toggle('active', isActive);
+    if (btn) btn.classList.toggle('active', isActive);
+  });
+  if (tab === 'hermes') refreshRL();
+  if (tab === 'overseer') fetchOverseer();
+  if (tab === 'chat') { loadModels(); updateChatContextStrip(); }
+  if (tab === 'lab') initLab();
+}
+
+// ---------- Overseer tab ----------
+function _ovStatusClass(s) {
+  s = (s || '').toUpperCase();
+  if (s === 'OK') return 'ok';
+  if (s === 'WARN' || s === 'WARNING' || s === 'STARTING' || s === 'BUILDING') return 'warn';
+  return 'err';
+}
+function _ovSClass(s) { return 's-' + _ovStatusClass(s); }
+
+function _ovCheckCard(label, valHtml, status, subHtml, note) {
+  const sc = _ovSClass(status);
+  return `<div class="ov-check ${sc}">
+    <div class="ov-check-top"><div class="hdot ${_ovStatusClass(status)}" style="margin:0;"></div><span class="ov-check-lab">${label}</span></div>
+    <div class="ov-check-val ${sc}">${valHtml}</div>
+    ${subHtml ? `<div class="ov-check-sub">${subHtml}</div>` : ''}
+    ${note ? `<div class="ov-check-note">${note}</div>` : ''}
+  </div>`;
+}
+
+function _ovHermesCard(coin, c) {
+  if (!c) return '';
+  const dir = c.direction || 'WAIT';
+  const emoji = dir === 'LONG' ? '🐂' : dir === 'SHORT' ? '🐻' : '🙄';
+  const conf = Math.round((c.confidence || 0) * 100);
+  const ent = (c.entropy != null) ? c.entropy.toFixed(3) : '—';
+  const dcol = dir === 'LONG' ? 'var(--long)' : dir === 'SHORT' ? 'var(--short)' : 'var(--wait)';
+  const sub = `<span>conf <b>${conf}%</b></span><span>entropy <b>${ent}</b></span>` +
+    (c.collapsed ? `<span style="color:var(--short);">⚠ collapsed</span>` : '');
+  return `<div class="ov-check ${_ovSClass(c.status)}">
+    <div class="ov-check-top"><div class="hdot ${_ovStatusClass(c.status)}" style="margin:0;"></div><span class="ov-check-lab">${coin}</span></div>
+    <div class="ov-check-val" style="color:${dcol};font-size:16px;">${emoji} ${dir}</div>
+    <div class="ov-check-sub">${sub}</div>
+    ${c.note ? `<div class="ov-check-note">${c.note}</div>` : ''}
+  </div>`;
+}
+
+async function fetchOverseer() {
+  let d;
+  try { d = await (await fetch('/overseer/state')).json(); }
+  catch (e) {
+    const v = document.getElementById('ov-verdict');
+    if (v) { v.textContent = '⚠ UNREACHABLE'; v.className = 'ov-verdict s-err'; }
+    return;
+  }
+  const ch = d.checks || {};
+  const status = (d.status || 'starting').toUpperCase();
+  const sc = _ovStatusClass(status);
+
+  // Hero
+  const hero = document.getElementById('ov-hero');
+  if (hero) hero.className = 'ov-hero s-' + sc;
+  const verdict = document.getElementById('ov-verdict');
+  if (verdict) {
+    const icon = sc === 'ok' ? '✓' : sc === 'warn' ? '◐' : '✕';
+    verdict.textContent = icon + ' ' + status;
+    verdict.className = 'ov-verdict s-' + sc;
+  }
+  const model = document.getElementById('ov-model');
+  if (model) model.textContent = 'model · ' + (d.llm_model || '—');
+  const asof = document.getElementById('ov-asof');
+  if (asof) asof.textContent = 'as of ' + (d.human_ts || '—');
+  const csum = document.getElementById('ov-checks-summary');
+  if (csum) {
+    const vals = Object.values(ch);
+    const ok = vals.filter(c => (c.status || '').toUpperCase() === 'OK').length;
+    csum.textContent = `${ok}/${vals.length} checks OK`;
+  }
+
+  // ORC group
+  const orc = document.getElementById('ov-grid-orc');
+  if (orc) {
+    let h = '';
+    if (ch.orc_equity) h += _ovCheckCard('Equity', '$' + Number(ch.orc_equity.value).toLocaleString(), ch.orc_equity.status, '', ch.orc_equity.note);
+    if (ch.orc_closed_trades) h += _ovCheckCard('Closed Trades', ch.orc_closed_trades.value, ch.orc_closed_trades.status, '', ch.orc_closed_trades.note);
+    if (ch.optimizer_state) h += _ovCheckCard('Optimizer', `<span style="font-size:14px;">${ch.optimizer_state.value}</span>`, ch.optimizer_state.status, '', ch.optimizer_state.note);
+    orc.innerHTML = h || '<div style="font-size:11px;color:var(--dim);">no ORC checks</div>';
+  }
+
+  // RL group
+  const rl = document.getElementById('ov-grid-rl');
+  if (rl) {
+    let h = '';
+    h += _ovHermesCard('BTC', ch.hermes_btc);
+    h += _ovHermesCard('ETH', ch.hermes_eth);
+    h += _ovHermesCard('SOL', ch.hermes_sol);
+    rl.innerHTML = h || '<div style="font-size:11px;color:var(--dim);">no RL checks</div>';
+  }
+
+  // System group
+  const sys = document.getElementById('ov-grid-sys');
+  if (sys) {
+    let h = '';
+    if (ch.cache_ratio) h += _ovCheckCard('Cache Ratio', (ch.cache_ratio.value * 100).toFixed(1) + '%', ch.cache_ratio.status, '', ch.cache_ratio.status !== 'OK' ? 'below target hit rate' : '');
+    // render any other unknown checks generically
+    Object.keys(ch).forEach(k => {
+      if (['orc_equity','orc_closed_trades','optimizer_state','hermes_btc','hermes_eth','hermes_sol','cache_ratio'].includes(k)) return;
+      const c = ch[k];
+      h += _ovCheckCard(k.replace(/_/g, ' '), `<span style="font-size:14px;">${c.value != null ? c.value : '—'}</span>`, c.status, '', c.note);
+    });
+    sys.innerHTML = h || '<div style="font-size:11px;color:var(--dim);">no system checks</div>';
+  }
+
+  // Digest
+  const dig = document.getElementById('ov-digest');
+  if (dig) dig.textContent = d.llm_digest || 'No digest produced this cycle.';
+
+  // Applied changes
+  const ap = document.getElementById('ov-applied');
+  if (ap) {
+    const changes = d.applied_changes || [];
+    ap.innerHTML = changes.length
+      ? changes.map(c => `<div class="ov-applied-row">${typeof c === 'string' ? c : JSON.stringify(c)}</div>`).join('')
+      : 'none — overseer in observation mode';
+  }
+
+  // Samwise mini card
+  const mdot = document.getElementById('sw-ov-dot');
+  if (mdot) mdot.className = 'ov-mini-dot hdot ' + sc;
+  const mstat = document.getElementById('sw-ov-status');
+  if (mstat) {
+    mstat.textContent = status;
+    mstat.style.color = sc === 'ok' ? 'var(--long)' : sc === 'warn' ? 'var(--wait)' : 'var(--short)';
+  }
+  const mdig = document.getElementById('sw-ov-digest');
+  if (mdig) mdig.textContent = d.llm_digest || 'awaiting overseer report…';
+}
+setInterval(() => { const el = document.getElementById('overseer-tab'); if (el && el.classList.contains('active')) fetchOverseer(); }, 30000);
+setInterval(fetchOverseer, 60000); // keep Samwise mini card fresh
+
+// ---------- Hermes RL tab ----------
+async function fetchRLStatus() {
+  try {
+    const d = await (await fetch('/rl/status')).json();
+    const pill = document.getElementById('rl-status-pill');
+    if (pill) {
+      const label = d.loaded ? 'MODEL LIVE' : (d.torch_installed ? 'NO POLICY FILE' : 'OFFLINE');
+      pill.innerHTML = `<div class="hdot ${d.loaded ? 'ok' : 'warn'}"></div>${label}`;
+    }
+    const mb = document.getElementById('rl-model-body');
+    if (mb) {
+      mb.innerHTML =
+        `<div class="health-item"><div class="hdot ${d.torch_installed ? 'ok' : 'err'}"></div>torch / stable-baselines3 ${d.torch_installed ? 'installed' : 'missing'}</div>` +
+        `<div class="health-item"><div class="hdot ${d.loaded ? 'ok' : 'err'}"></div>policy ${d.loaded ? 'loaded' : 'not loaded'}</div>` +
+        (d.obs_shape ? `<div style="font-size:11px;color:var(--dim);">obs ${d.obs_shape.join(' × ')} · ${d.action_n} actions · ${(d.coins||[]).join(', ')}</div>` : '') +
+        `<div style="font-size:10px;color:var(--dim);word-break:break-all;">${d.policy_path || 'no policy file found'}</div>` +
+        (d.load_error ? `<div style="font-size:10px;color:var(--short);margin-top:6px;word-break:break-all;">load error: ${d.load_error}</div>` : '') +
+        (!d.torch_installed ? `<div style="font-size:11px;color:var(--wait);margin-top:6px;">pip install torch stable-baselines3 gymnasium</div>` : '');
+    }
+  } catch(e) {}
+}
+
+async function fetchRLReads() {
+  const grid = document.getElementById('rl-reads-grid');
+  if (!grid) return;
+  let html = '';
+  for (const c of ['BTC','ETH','SOL']) {
+    let d = null;
+    try { d = await (await fetch('/rl/read/' + c)).json(); } catch(_) {}
+    const avail = d && d.available;
+    const dir = avail ? d.read : null;
+    const conf = avail ? Math.round((d.confidence || 0) * 100) : 0;
+    const col = dir === 'LONG' ? 'var(--long)' : dir === 'SHORT' ? 'var(--short)' : 'var(--dim)';
+    const emoji = dir === 'LONG' ? '🐂' : dir === 'SHORT' ? '🐻' : (avail ? '🙄' : '∅');
+    html += `<div class="card-static" style="padding:14px;text-align:center;opacity:${avail ? 1 : 0.4};">
+      <div class="coin-col">${c}</div>
+      <div style="font-size:24px;margin:6px 0;">${emoji}</div>
+      <div style="font-size:13px;font-weight:600;color:${col};">${avail ? dir : 'no policy'}</div>
+      ${avail ? `<div class="signal-bar" style="margin-top:10px;"><div class="signal-bar-fill" style="width:${conf}%;background:${col};"></div></div><div style="font-size:10px;color:var(--dim);margin-top:4px;">${conf}% conviction</div>` : ''}
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+async function fetchRLTraining() {
+  try {
+    const d = await (await fetch('/rl/training')).json();
+    const b = document.getElementById('rl-training-body');
+    if (!b) return;
+    if (!d || !d.coin) { b.innerHTML = '<div style="font-size:12px;color:var(--dim);">No training run recorded.</div>'; return; }
+    const m = d.metrics || {}, t = d.trades || {};
+    const cell = (lab, val) => `<div style="font-size:12px;color:var(--dim);">${lab} <b style="color:#fafafa;">${val}</b></div>`;
+    b.innerHTML =
+      `<div style="font-size:11px;color:var(--dim);margin-bottom:8px;">${d.coin} · ${d.status || ''} · ${d.progress_pct ?? '—'}% trained</div>` +
+      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">` +
+      cell('Win rate', (t.win_rate_pct ?? '—') + '%') +
+      cell('Sharpe', m.sharpe ?? '—') +
+      cell('Expectancy', (m.expectancy_bps ?? '—') + ' bps') +
+      cell('Trades', t.total ?? '—') +
+      cell('Max DD', m.max_drawdown != null ? (m.max_drawdown * 100).toFixed(1) + '%' : '—') +
+      cell('Avg hold', (t.avg_holding_bars ?? '—') + ' bars') +
+      `</div>`;
+  } catch(e) {}
+}
+
+async function fetchRLLog() {
+  try {
+    const d = await (await fetch('/rl/log')).json();
+    const s = document.getElementById('rl-log-summary');
+    if (s) s.innerHTML = `<div style="font-size:11px;color:var(--dim);">${d.total || 0} reads logged · 🐂 ${d.counts.LONG} · 🐻 ${d.counts.SHORT} · 🙄 ${d.counts.WAIT}</div>`;
+    const body = document.getElementById('rl-log-body');
+    if (!body) return;
+    if (!d.reads || !d.reads.length) { body.innerHTML = '<tr><td colspan="4" style="color:var(--dim);">No reads yet — start the model and lock a coin.</td></tr>'; return; }
+    body.innerHTML = d.reads.map(r => {
+      const dir = r.read;
+      const col = dir === 'LONG' ? 'long-col' : dir === 'SHORT' ? 'short-col' : 'muted-col';
+      const tm = (r.iso || '').split('T')[1] ? (r.iso.split('T')[1].slice(0,8)) : '';
+      return `<tr><td class="muted-col">${tm}</td><td class="coin-col">${r.coin}</td><td class="${col}">${dir}</td><td>${Math.round((r.confidence||0)*100)}%</td></tr>`;
+    }).join('');
+  } catch(e) {}
+}
+
+function refreshRL() { fetchRLStatus(); fetchRLReads(); fetchRLTraining(); fetchRLLog(); }
+setInterval(() => { const el = document.getElementById('hermes-tab'); if (el && el.classList.contains('active')) refreshRL(); }, 30000);
+function toggleErrLog() {
+  const b = document.getElementById('err-log-body');
+  const t = document.getElementById('err-toggle');
+  const o = b.classList.toggle('open');
+  t.textContent = o ? '▼' : '▶';
+}
+function updateClocks() {
+  const nz = new Date().toLocaleTimeString('en-NZ',{timeZone:'Pacific/Auckland',hour12:false});
+  const nzEl = document.getElementById('nzclock');
+  if (nzEl) nzEl.textContent = nz;
+  const hb = document.getElementById('heartbeat-time');
+  if (hb) hb.textContent = nz;
+}
+setInterval(updateClocks, 1000);
+updateClocks();
+
+// ---------- Audio ----------
+let soundMuted = localStorage.getItem('samwise_sound_muted') === 'true';
+let sounds = { monitor_open: new Audio('/static/audio/monitor_open.wav') };
+Object.values(sounds).forEach(s => { s.volume = 0.6; s.preload = 'auto'; });
+function playSound(key) { if (!soundMuted && sounds[key]) sounds[key].play().catch(e => console.log('Audio error:', e)); }
+
+// ---------- Coin selection ----------
+window._selectedCoin = 'BTC';
+window._signalData = {};
+window._whaleData = {};
+
+function selectCoin(coin) {
+  window._selectedCoin = coin;
+  ['BTC','ETH','SOL'].forEach(c => {
+    const el = document.getElementById('coin-' + c);
+    if (!el) return;
+    el.classList.toggle('selected', c === coin);
+    el.classList.toggle('locked', c === coin);
+  });
+  renderSignalDetails(window._signalData, coin);
+  updateConfluence(coin);
+  // lab reacts
+  try { const lab = document.getElementById('lab-tab'); if (lab && lab.classList.contains('active')) updateLabDepth(); } catch(_) {}
+}
+
+async function updateConfluence(coin) {
+  if (!coin) return;
+  const sig = (window.lastSignalState || {})[coin] || {};
+  const shadow = window.lastShadowState || {};
+  const orcCtx = (shadow.open_context || {})[coin];
+
+  const sigDir = sig.direction;
+  const sigGo  = sigDir && sigDir !== 'WAIT' && (sig.confidence || 0) >= 0.55;
+  const dc     = sigDir === 'LONG' ? 'c-long' : sigDir === 'SHORT' ? 'c-short' : 'c-pending';
+
+  // SIG dot
+  const sigEl = document.getElementById(`cr-sig-${coin}`);
+  if (sigEl) { sigEl.className = `conf-dot ${sigGo ? dc + ' on' : 'c-pending'}`; sigEl.innerHTML = '<span class="dot"></span>SIG'; }
+
+  // ORC dot — uses live /orc/read/<coin> so it gives a read even without an open position
+  const orcEl = document.getElementById(`cr-orc-${coin}`);
+  let orcRead = null;
+  try {
+    const r = await fetch(`/orc/read/${coin}`);
+    orcRead = await r.json();
+  } catch(_) {}
+  if (orcEl) {
+    const orcHasPos  = orcRead && orcRead.has_position;
+    const orcDir     = orcRead ? orcRead.read : null;
+    const orcAgrees  = orcDir && orcDir === sigDir && orcDir !== 'WAIT';
+    const orcLabel   = orcHasPos
+      ? (orcAgrees ? 'ORC ✓' : 'ORC ≠')
+      : (orcAgrees ? 'ORC →' : 'ORC');   // → = agrees but no live position
+    orcEl.className  = `conf-dot ${orcAgrees ? dc + ' on' : 'c-pending'}`;
+    orcEl.innerHTML  = `<span class="dot"></span>${orcLabel}`;
+  }
+
+  // RL dot — independent 1h read from HERMES RL (read-only). Grey if model not loaded.
+  const rlEl = document.getElementById(`cr-rl-${coin}`);
+  let rlRead = null;
+  try { const rr = await fetch(`/rl/read/${coin}`); rlRead = await rr.json(); } catch(_) {}
+  if (rlEl) {
+    if (rlRead && rlRead.available && rlRead.read && rlRead.read !== 'WAIT') {
+      const rlAgrees = rlRead.read === sigDir;
+      const rlDir = rlRead.read === 'LONG' ? 'c-long' : 'c-short';
+      rlEl.className = `conf-dot ${rlDir} on`;
+      rlEl.innerHTML = `<span class="dot"></span>RL ${rlRead.read === 'LONG' ? '↑' : '↓'}`;
+    } else {
+      rlEl.className = 'conf-dot c-pending';
+      rlEl.innerHTML = '<span class="dot"></span>RL';
+    }
+  }
+
+  // ALIGNED badge — SIG + Orc read agree (even without live Orc position)
+  const row = document.getElementById(`conf-row-${coin}`);
+  if (!row) return;
+  let badge = row.querySelector('.conf-aligned');
+  const orcDir2  = orcRead ? orcRead.read : (orcCtx ? orcCtx.direction : null);
+  const isAligned = sigGo && orcDir2 && orcDir2 === sigDir;
+  if (isAligned) {
+    if (!badge) { badge = document.createElement('span'); row.appendChild(badge); }
+    badge.className  = `conf-aligned ${dc}`;
+    badge.textContent = orcRead && orcRead.has_position ? 'ALIGNED ✓' : 'ALIGNED';
+  } else if (badge) { badge.remove(); }
+}
+
+// ---------- Trade card + Auto-brief on GO signal ----------
+window._autoBriefFired = {};
+window._loginBriefFired = false;
+
+function _fmtPrice(p) {
+  return p >= 1000 ? `$${p.toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1})}`
+                   : `$${p.toFixed(3)}`;
+}
+
+function showTradeCard(coin, dir, conf, price) {
+  if (!price || price <= 0) return;
+  const TP_PCT = 0.010, SL_PCT = 0.005, FEE_RT = 0.00086;
+  const tp   = dir === 'LONG' ? price*(1+TP_PCT) : price*(1-TP_PCT);
+  const sl   = dir === 'LONG' ? price*(1-SL_PCT)  : price*(1+SL_PCT);
+  const eq   = (window._hlAccount && window._hlAccount.equity > 0) ? window._hlAccount.equity : null;
+  const LEV  = 7, MARGIN_PCT = 0.70;
+  let sizingHtml = '';
+  if (eq) {
+    const notional = eq * MARGIN_PCT * LEV;
+    const feeEst   = notional * FEE_RT;
+    const winNet   = notional * TP_PCT - feeEst;
+    const lossNet  = notional * SL_PCT + feeEst;
+    sizingHtml = `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.06);display:flex;gap:14px;font-size:10px;">
+      <span>📐 <b>$${notional.toFixed(0)}</b> notional</span>
+      <span style="color:var(--long)">WIN <b>+$${winNet.toFixed(2)}</b></span>
+      <span style="color:var(--short)">LOSS <b>-$${lossNet.toFixed(2)}</b></span>
+      <span style="color:var(--dim)">fees ~$${feeEst.toFixed(2)}rt</span>
+    </div>`;
+  }
+  const dc = dir === 'LONG' ? 'var(--long)' : 'var(--short)';
+  const arrow = dir === 'LONG' ? '▲' : '▼';
+  const html = `<div style="background:rgba(0,0,0,0.3);border:1px solid ${dc};border-radius:0.5rem;padding:10px 12px;font-size:11px;font-family:'Inter',monospace;line-height:1.8;">
+    <div style="color:${dc};font-weight:700;font-size:12px;letter-spacing:0.06em;">${arrow} ${coin} ${dir} · ${conf}% GO</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;">
+      <div><span style="color:var(--dim);font-size:9px;">ENTRY</span><br><b class="copy-num">${_fmtPrice(price)}</b></div>
+      <div><span style="color:var(--long);font-size:9px;">TP +1%</span><br><b class="copy-num" style="color:var(--long)">${_fmtPrice(tp)}</b></div>
+      <div><span style="color:var(--short);font-size:9px;">STOP -0.5%</span><br><b class="copy-num" style="color:var(--short)">${_fmtPrice(sl)}</b></div>
+    </div>
+    ${sizingHtml}
+  </div>`;
+  const msgs = document.getElementById('chat-messages');
+  if (!msgs) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot';
+  wrap.style.maxWidth = '100%';
+  wrap.style.padding = '0';
+  wrap.style.background = 'none';
+  wrap.style.border = 'none';
+  wrap.innerHTML = html;
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function checkAutoBrief(data) {
+  const GO_THRESH = 60;
+  for (const [coin, s] of Object.entries(data)) {
+    const conf = Math.round((s.confidence || 0) * 100);
+    const dir  = s.direction;
+    if (conf >= GO_THRESH && dir && dir !== 'WAIT') {
+      const key = `${coin}_${dir}`;
+      if (!window._autoBriefFired[key]) {
+        window._autoBriefFired[key] = true;
+        for (const k of Object.keys(window._autoBriefFired)) {
+          if (k.startsWith(coin + '_') && k !== key) delete window._autoBriefFired[k];
+        }
+        const price = s.mid_price || s.price || 0;
+        // 1. Instant trade card (no Samwise needed — numbers are right there)
+        showTradeCard(coin, dir, conf, price);
+        // 2. Samwise brief with numbers baked in so reply has full context
+        const tp = dir==='LONG' ? price*(1.010) : price*(0.990);
+        const sl = dir==='LONG' ? price*(0.995)  : price*(1.005);
+        sendChat(`GO signal: ${coin} ${dir} ${conf}% — entry ${_fmtPrice(price)}, TP ${_fmtPrice(tp)}, stop ${_fmtPrice(sl)}. Confirm or flag concern?`);
+      }
+    } else if (conf < 40) {
+      for (const k of Object.keys(window._autoBriefFired)) {
+        if (k.startsWith(coin + '_')) delete window._autoBriefFired[k];
+      }
+    }
+  }
+}
+
+// ---------- Fetch & render signals ----------
+async function fetchSignals() {
+  try {
+    const res = await fetch('/signals');
+    const data = await res.json();
+    if (!window.monitorOpenPlayed) { playSound('monitor_open'); window.monitorOpenPlayed = true; }
+    window._signalData = data;
+    window.lastSignalState = data;
+    window._lastSignalTs = Date.now();
+    if (!window._loginBriefFired) { window._loginBriefFired = true; setTimeout(() => sendChat('__BRIEF__'), 1500); }
+    renderCoinCards(data);
+    renderSignalDetails(data, window._selectedCoin);
+    updateFundingLabel(data);
+    fetchSparklines();
+    checkAutoBrief(data);
+    if (window._selectedCoin) updateConfluence(window._selectedCoin);
+  } catch(e) { console.error('Fetch signals error:', e); }
+}
+
+// Feed heartbeat — updates every 5s
+setInterval(() => {
+  const el = document.getElementById('feed-age');
+  if (!el) return;
+  if (!window._lastSignalTs) { el.textContent = 'feed: waiting…'; return; }
+  const age = Math.round((Date.now() - window._lastSignalTs) / 1000);
+  el.textContent = `feed: ${age}s ago`;
+  el.style.color = age > 30 ? '#ef4444' : age > 15 ? '#f59e0b' : 'rgba(255,255,255,0.35)';
+}, 5000);
+function renderCoinCards(data) {
+  for (const [coin, cd] of Object.entries(data)) {
+    const dir = cd.direction || 'WAIT';
+    const conf = (cd.confidence || 0) * 100;
+    const isGO = (dir === 'LONG' || dir === 'SHORT') && conf >= 55;
+    const emoji = dir === 'LONG' ? '🐂' : (dir === 'SHORT' ? '🐻' : '🙄');
+    const vClass = dir === 'LONG' ? 'v-long' : (dir === 'SHORT' ? 'v-short' : 'v-wait');
+    const card = document.getElementById(`coin-${coin}`);
+    if (!card) continue;
+    card.classList.remove('v-long', 'v-short', 'v-wait', 'go');
+    card.classList.add(vClass);
+    if (isGO) card.classList.add('go');
+    // Neon border glow — intensity scales with confidence
+    const glowAlpha = Math.min(0.65, 0.08 + (conf / 100) * 0.55);
+    const glowSize  = Math.round(4 + conf * 0.18);
+    if (dir === 'LONG')  card.style.boxShadow = `0 0 ${glowSize}px rgba(34,197,94,${glowAlpha.toFixed(2)}), inset 0 0 ${Math.round(glowSize*0.4)}px rgba(34,197,94,0.04)`;
+    else if (dir === 'SHORT') card.style.boxShadow = `0 0 ${glowSize}px rgba(239,68,68,${glowAlpha.toFixed(2)}), inset 0 0 ${Math.round(glowSize*0.4)}px rgba(239,68,68,0.04)`;
+    else card.style.boxShadow = '0 0 5px rgba(245,158,11,0.12)';
+    const badge = document.getElementById(`verdict-badge-${coin}`);
+    if (badge) {
+      badge.className = `verdict ${vClass}`;
+      badge.innerHTML = `${emoji} <span style="font-size:12px;font-weight:600;">${dir}</span>`;
+    }
+    const verdictText = document.getElementById(`verdict-text-${coin}`);
+    if (verdictText) verdictText.textContent = dir;
+    const confSpan = document.getElementById(`conf-${coin}`);
+    if (confSpan) confSpan.textContent = dir !== 'WAIT' ? `${Math.round(conf)}%` : '';
+    const goBadge = document.getElementById(`go-badge-${coin}`);
+    if (goBadge) goBadge.style.display = isGO ? 'inline-block' : 'none';
+  }
+}
+const _COIN_NAMES = {BTC:'Bitcoin',ETH:'Ethereum',SOL:'Solana'};
+function renderSignalDetails(data, coin) {
+  coin = coin || 'BTC';
+  const container = document.getElementById('signal-detail-container');
+  if (!container) return;
+  const c = data[coin];
+  if (!c) { container.innerHTML = `<div style="padding:16px;color:var(--dim);font-size:12px;">No data for ${coin}</div>`; return; }
+  const dir = c.direction || 'WAIT';
+  const vClass = dir==='LONG'?'long':(dir==='SHORT'?'short':'wait');
+  const emoji = dir==='LONG'?'🐂':(dir==='SHORT'?'🐻':'🙄');
+  const conf = Math.round((c.confidence||0)*100);
+  const isGo = dir!=='WAIT' && (c.confidence||0)>=0.55;
+  const sigs = c.signals || {};
+
+  // Price levels
+  const price = c.mid_price;
+  const STOP_PCT = 0.005, TP_PCT = 0.010;
+  const _fmt = v => v >= 1000 ? `$${v.toFixed(0)}` : v >= 1 ? `$${v.toFixed(2)}` : `$${v.toFixed(4)}`;
+  let entryStr = '--', tpStr = '--', stopStr = '--';
+  if (price && price > 0) {
+    entryStr = _fmt(price);
+    if (dir === 'LONG')  { tpStr = _fmt(price*(1+TP_PCT));  stopStr = _fmt(price*(1-STOP_PCT)); }
+    else if (dir === 'SHORT') { tpStr = _fmt(price*(1-TP_PCT)); stopStr = _fmt(price*(1+STOP_PCT)); }
+  }
+
+  // OB
+  const ob = sigs.orderbook?.raw_value || 0;
+  const obClass = ob>0?'bull':(ob<0?'bear':'neut');
+  const obLabel = ob>0?'BULL':(ob<0?'BEAR':'NEUTRAL');
+
+  // FUNDING
+  const fund = sigs.funding?.funding_rate || 0;
+  const fundVerdict = sigs.funding?.verdict || 'NEUTRAL';
+  const fundClass = fundVerdict==='LONG'?'bull':(fundVerdict==='SHORT'?'bear':'neut');
+  const fundColor = fundVerdict==='LONG'?'long':(fundVerdict==='SHORT'?'short':'wait');
+
+  // LIQ
+  const liqPct = (sigs.liquidations?.dominant_pct||0)*100;
+  const liqSide = sigs.liquidations?.verdict || 'NEUTRAL';
+  const liqClass = liqSide==='LONG'?'bull':(liqSide==='SHORT'?'bear':'neut');
+  const liqColor = liqSide==='LONG'?'long':(liqSide==='SHORT'?'short':'wait');
+
+  // CVD
+  const cvdVerdict = sigs.cvd?.verdict || 'NEUTRAL';
+  const cvdConf = Math.round((sigs.cvd?.confidence||0)*100);
+  const cvdClass = cvdVerdict==='LONG'?'bull':(cvdVerdict==='SHORT'?'bear':'neut');
+  const cvdColor = cvdVerdict==='LONG'?'long':(cvdVerdict==='SHORT'?'short':'wait');
+
+  // MTF
+  const mtfVerdict = sigs.mtf?.verdict || 'NEUTRAL';
+  const mtfConf = Math.round((sigs.mtf?.confidence||0)*100);
+  const mtfClass = mtfVerdict==='LONG'?'bull':(mtfVerdict==='SHORT'?'bear':'neut');
+  const mtfColor = mtfVerdict==='LONG'?'long':(mtfVerdict==='SHORT'?'short':'wait');
+
+  // Whale / flow
+  const w = (window._whaleData||{})[coin] || {};
+  const whalePct = w.whale_buy_pct != null ? `${w.whale_buy_pct}%` : '--';
+  const whaleBias = w.whale_buy_pct != null ? (w.whale_buy_pct > 55 ? 'pos-num' : w.whale_buy_pct < 45 ? 'neg-num' : '') : '';
+  const tradeCount = w.trade_count != null ? w.trade_count : '--';
+  const flowRatio = ob ? `${Math.abs(ob).toFixed(2)}x` : '--';
+
+  const narrBg = dir==='LONG'?'rgba(34,197,94,0.06)':(dir==='SHORT'?'rgba(239,68,68,0.06)':'rgba(245,158,11,0.05)');
+
+  // Sizing strip — uses real HL equity if available
+  const _acct = window._hlAccount;
+  let sizingHtml = '';
+  if (_acct && _acct.equity > 0 && dir !== 'WAIT') {
+    const eq = _acct.equity;
+    const LEV = 7, MARGIN_PCT = 0.70, FEE_RT = 0.00086; // round-trip taker fees
+    const notional = eq * MARGIN_PCT * LEV;
+    const winNet  = notional * 0.010 - notional * FEE_RT;
+    const lossNet = notional * 0.005 + notional * FEE_RT;
+    const nFmt = notional >= 1000 ? `$${(notional/1000).toFixed(1)}k` : `$${notional.toFixed(0)}`;
+    sizingHtml = `<div style="background:rgba(0,212,232,0.05);border:1px solid rgba(0,212,232,0.18);border-radius:0.5rem;padding:10px 12px;margin-bottom:12px;">
+      <div style="font-size:9px;color:rgba(0,212,232,0.7);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;">📐 SIZING · $${eq.toFixed(2)} · 7× · 70% margin</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:6px;"><span style="color:var(--dim);">Notional</span><span style="font-weight:600;color:rgba(255,255,255,0.8);">${nFmt}</span></div>
+      <div style="display:flex;gap:8px;">
+        <div style="flex:1;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.2);border-radius:0.375rem;padding:5px 8px;text-align:center;">
+          <div style="font-size:9px;color:var(--long);font-weight:600;margin-bottom:2px;">WIN · 1% TP</div>
+          <div class="pos-num" style="font-size:14px;">+$${winNet.toFixed(2)}</div>
+        </div>
+        <div style="flex:1;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:0.375rem;padding:5px 8px;text-align:center;">
+          <div style="font-size:9px;color:var(--short);font-weight:600;margin-bottom:2px;">LOSS · 0.5% SL</div>
+          <div class="neg-num" style="font-size:14px;">-$${lossNet.toFixed(2)}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  container.innerHTML = `<div class="card-static" style="padding:16px;">
+    <div class="panel-heading">
+      <span style="font-family:'IM Fell English SC',serif;font-size:16px;">${_COIN_NAMES[coin]||coin}</span>
+      <span class="verdict v-${vClass}" style="font-size:11px;padding:3px 8px;">${emoji} ${dir}</span>
+      ${isGo?`<span class="go-pill ${vClass}">GO</span>`:''}
+      <span style="font-size:11px;color:var(--dim);margin-left:auto;">${conf}% conviction</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <div style="flex:1;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:0.5rem;padding:8px 10px;text-align:center;">
+        <div style="font-size:9px;color:var(--dim);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;">ENTRY</div>
+        <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,0.8);font-variant-numeric:tabular-nums;">${entryStr}</div>
+      </div>
+      <div style="flex:1;background:rgba(34,197,94,0.05);border:1px solid rgba(34,197,94,0.2);border-radius:0.5rem;padding:8px 10px;text-align:center;">
+        <div style="font-size:9px;color:var(--long);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;">TP +1%</div>
+        <div style="font-size:13px;font-weight:600;color:var(--long);font-variant-numeric:tabular-nums;">${tpStr}</div>
+      </div>
+      <div style="flex:1;background:rgba(239,68,68,0.05);border:1px solid rgba(239,68,68,0.2);border-radius:0.5rem;padding:8px 10px;text-align:center;">
+        <div style="font-size:9px;color:var(--short);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;">STOP -0.5%</div>
+        <div style="font-size:13px;font-weight:600;color:var(--short);font-variant-numeric:tabular-nums;">${stopStr}</div>
+      </div>
+    </div>
+    ${sizingHtml}
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
+      <div class="signal-block">
+        <span class="signal-label">OB IMBAL</span>
+        <span class="signal-val ${obClass}">${obLabel} ${Math.abs(ob).toFixed(2)}x</span>
+        <div class="signal-bar"><div class="signal-bar-fill" style="width:${Math.min(100,Math.abs(ob)*100)}%;background:var(--${ob>0?'long':(ob<0?'short':'wait')});"></div></div>
+      </div>
+      <div class="signal-block">
+        <span class="signal-label">FUNDING</span>
+        <span class="signal-val ${fundClass}">${fundVerdict} ${(fund*100).toFixed(5)}%</span>
+        <div class="signal-bar"><div class="signal-bar-fill" style="width:${Math.min(100,Math.abs(fund)*1000000)}%;background:var(--${fundColor});"></div></div>
+      </div>
+      <div class="signal-block">
+        <span class="signal-label">LIQ VOL</span>
+        <span class="signal-val ${liqClass}">${liqSide} ${liqPct.toFixed(0)}%</span>
+        <div class="signal-bar"><div class="signal-bar-fill" style="width:${liqPct.toFixed(0)}%;background:var(--${liqColor});"></div></div>
+      </div>
+      <div class="signal-block">
+        <span class="signal-label">CVD</span>
+        <span class="signal-val ${cvdClass}">${cvdVerdict} ${cvdConf}%</span>
+        <div class="signal-bar"><div class="signal-bar-fill" style="width:${cvdConf}%;background:var(--${cvdColor});"></div></div>
+      </div>
+      <div class="signal-block">
+        <span class="signal-label">MTF</span>
+        <span class="signal-val ${mtfClass}">${mtfVerdict} ${mtfConf}%</span>
+        <div class="signal-bar"><div class="signal-bar-fill" style="width:${mtfConf}%;background:var(--${mtfColor});"></div></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <div style="flex:1;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:0.5rem;padding:7px 10px;">
+        <div style="font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px;">OB Flow</div>
+        <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.7);">${flowRatio}</div>
+      </div>
+      <div style="flex:1;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:0.5rem;padding:7px 10px;">
+        <div style="font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px;">Whale Buy</div>
+        <div class="${whaleBias}" style="font-size:12px;font-weight:600;">${whalePct}</div>
+      </div>
+      <div style="flex:1;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:0.5rem;padding:7px 10px;">
+        <div style="font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px;">Trades</div>
+        <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.7);">${tradeCount}</div>
+      </div>
+    </div>
+    <div style="padding:10px;background:${narrBg};border-radius:0.5rem;font-size:11px;color:rgba(255,255,255,0.65);line-height:1.5;">${c.narrative||''}</div>
+  </div>`;
+}
+
+// ---------- Live Orc data from /shadow/state ----------
+async function fetchShadowState() {
+  try {
+    const res = await fetch('/shadow/state');
+    const data = await res.json();
+    window.lastShadowState = data;
+    renderOrcTab(data);
+    if (window._selectedCoin) updateConfluence(window._selectedCoin);
+  } catch(e) { console.error('Shadow state error:', e); }
+}
+function renderOrcTab(data) {
+  const equity = data.equity || 0;
+  const sessionPnl = data.session_pnl || 0;
+  const winRate = data.win_rate ? (data.win_rate * 100).toFixed(1) : '0';
+  document.getElementById('orc-equity').innerHTML = `$${equity.toFixed(2)}`;
+  document.getElementById('orc-equity').className = `hero-num ${sessionPnl >= 0 ? 'pos' : 'neg'}`;
+  document.getElementById('orc-pnl').innerHTML = `${sessionPnl >= 0 ? '+' : ''}$${sessionPnl.toFixed(2)}`;
+  document.getElementById('orc-pnl').className = `hero-num ${sessionPnl >= 0 ? 'pos' : 'neg'}`;
+  document.getElementById('orc-winrate').innerHTML = `${winRate}%`;
+  // Profit factor
+  const pf = data.profit_factor;
+  document.getElementById('orc-profitfactor').innerHTML = pf != null ? pf.toFixed(2) : '--';
+  document.getElementById('orc-profitfactor').className = pf != null ? (pf >= 1.5 ? 'hero-num pos' : pf >= 1 ? 'hero-num' : 'hero-num neg') : 'hero-num';
+  // Max drawdown
+  const dd = data.max_drawdown;
+  document.getElementById('orc-maxdd').innerHTML = dd != null ? `-${dd.toFixed(1)}%` : '--';
+  // Equity curve from session trades
+  const closed = data.session_closed || 0;
+  if (closed >= 2) {
+    const cap = data.initial_capital || 10000;
+    const pnl = data.session_pnl || 0;
+    const metaEl = document.getElementById('eq-curve-meta');
+    if (metaEl) metaEl.textContent = `$${(cap + pnl).toFixed(0)} equity · ${closed} trades`;
+    // Simple 2-point line: start→now (expand as trade history becomes available)
+    const lineEl = document.getElementById('eq-line');
+    const fillEl = document.getElementById('eq-fill');
+    if (lineEl) { lineEl.setAttribute('points', `0,24 600,${pnl >= 0 ? 8 : 40}`); lineEl.setAttribute('stroke', pnl >= 0 ? '#10b981' : '#ef4444'); }
+    if (fillEl) fillEl.setAttribute('points', `0,48 0,24 600,${pnl >= 0 ? 8 : 40} 600,48`);
+  }
+
+  const openPositions = data.open_positions || {};
+  const openTbody = document.getElementById('open-positions-body');
+  openTbody.innerHTML = '';
+  for (const [coin, pos] of Object.entries(openPositions)) {
+    const ctx = data.open_context?.[coin] || {};
+    const dir = pos.side === 'buy' ? 'LONG' : 'SHORT';
+    const entry = pos.entry_price.toFixed(2);
+    const size = pos.size.toFixed(4);
+    const stop = ctx.stop?.toFixed(2) || '--';
+    const tp = ctx.tp?.toFixed(2) || '--';
+    const row = `<tr><td class="coin-col">${coin}</td><td class="${dir === 'LONG' ? 'long-col' : 'short-col'}">${dir}</td><td>$${entry}</td><td>${size}</td><td>$${stop}</td><td>$${tp}</td><td>--</td></tr>`;
+    openTbody.insertAdjacentHTML('beforeend', row);
+  }
+
+  // Closed trades — last 5 from all-time CSV history
+  const closedCount = data.session_closed || 0;
+  const closedWin = data.session_wins || 0;
+  const tradeHistory = data.trade_history || [];
+  const closedTbody = document.getElementById('closed-trades-body');
+  if (closedTbody) {
+    if (tradeHistory.length === 0) {
+      closedTbody.innerHTML = `<tr><td colspan="8" style="color:var(--dim);">Session closed trades: ${closedCount} (${closedWin} wins). No CSV history yet.</td></tr>`;
+    } else {
+      closedTbody.innerHTML = tradeHistory.map(t => {
+        const dir = t.direction || '?';
+        const pnl = parseFloat(t.pnl || 0);
+        const dirCls = dir === 'LONG' ? 'long-col' : dir === 'SHORT' ? 'short-col' : 'muted-col';
+        const pnlCls = pnl >= 0 ? 'pos-num' : 'neg-num';
+        const entry = parseFloat(t.entry || 0).toFixed(2);
+        const exit  = parseFloat(t.exit  || 0).toFixed(2);
+        const fmtTime = ts => {
+          if (!ts) return '--';
+          try { const d = new Date(ts); return d.toLocaleTimeString('en-NZ',{hour:'2-digit',minute:'2-digit',hour12:false}); }
+          catch(e) { return '--'; }
+        };
+        const inTime  = fmtTime(t.entry_ts);
+        const outTime = fmtTime(t.ts);
+        return `<tr>
+          <td class="coin-col">${t.coin || '?'}</td>
+          <td class="${dirCls}">${dir}</td>
+          <td class="muted-col" style="font-size:10px;font-variant-numeric:tabular-nums;">${inTime}</td>
+          <td class="muted-col" style="font-size:10px;font-variant-numeric:tabular-nums;">${outTime}</td>
+          <td>$${entry}</td>
+          <td>$${exit}</td>
+          <td class="${pnlCls}">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
+          <td class="muted-col">${t.reason || '?'}</td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  // Exit reasons + confidence win rate — real lifetime stats from CSV
+  const exitReasonsEl = document.getElementById('exit-reasons');
+  if (exitReasonsEl) exitReasonsEl.innerHTML = `<div style="font-size:11px;color:rgba(255,255,255,0.6);line-height:1.8;">${data.exit_reasons || '--'}</div>`;
+  const confWrEl = document.getElementById('conf-winrate');
+  if (confWrEl) confWrEl.innerHTML = `<div style="font-size:11px;color:rgba(255,255,255,0.6);line-height:1.8;">${data.conf_winrate || '--'}</div>`;
+
+  const rules = data.rules || {};
+  document.getElementById('orc-rules').innerHTML = `rules · stop ${(rules.stop_pct*100||0.5).toFixed(1)}% · tp ${(rules.tp_pct*100||1.0).toFixed(1)}% · hold ≤${rules.time_limit_min||180}m · risk ${(rules.risk_pct*100||1).toFixed(1)}%/trade · oppose≥${(rules.oppose_min_conf*100||55).toFixed(0)}% · max_pos=${rules.max_concurrent||2} · vol_gate=${rules.vol_threshold||0.0008}`;
+
+  // ── Orc Summary (samwise tab right column) ─────────────────────────
+  const pnlEl = document.getElementById('session-pnl');
+  if (pnlEl) {
+    pnlEl.textContent = `${sessionPnl >= 0 ? '+' : ''}$${Math.abs(sessionPnl).toFixed(2)}`;
+    pnlEl.className = sessionPnl >= 0 ? 'pos-num' : 'neg-num';
+  }
+  const tradesEl = document.getElementById('session-trades');
+  if (tradesEl) tradesEl.textContent = data.session_closed || 0;
+  const wrEl = document.getElementById('session-winrate');
+  if (wrEl) { wrEl.textContent = data.win_rate ? `${(data.win_rate * 100).toFixed(0)}%` : '0%'; wrEl.className = (data.win_rate||0) >= 0.5 ? 'pos-num' : 'neg-num'; }
+  const cl = data.consec_losses || 0;
+  const consecEl = document.getElementById('session-consec');
+  if (consecEl) { consecEl.textContent = `${cl} / 3`; consecEl.className = cl >= 2 ? 'neg-num' : 'pos-num'; }
+  const fearEl = document.getElementById('session-fear');
+  if (fearEl) {
+    const ff = data.fear_factor != null ? data.fear_factor : 1.0;
+    fearEl.textContent = `${(ff * 100).toFixed(0)}%`;
+    fearEl.style.color = ff < 0.7 ? 'var(--wait)' : ff < 0.9 ? 'rgba(255,255,255,0.5)' : 'var(--long)';
+  }
+
+  const statusEl = document.getElementById('orc-status');
+  const cb = data.circuit_breaker || {};
+  if (cb.paused) {
+    const rem = cb.remaining_s != null ? ` · auto-resume ${Math.ceil(cb.remaining_s/60)}m` : ' · manual re-enable';
+    statusEl.innerHTML = `<div class="hdot err" style="display:inline-block;margin-right:6px;"></div>⚡ CIRCUIT BREAK — ${cb.reason || ''}${rem}
+      <button onclick="orcResume()" style="margin-left:10px;background:rgba(0,212,232,0.12);border:1px solid #00d4e8;color:#00d4e8;font-size:10px;padding:2px 10px;border-radius:4px;cursor:pointer;">RESUME</button>`;
+  } else if (data.shadow_mode_active !== false) {
+    statusEl.innerHTML = '<div class="hdot ok" style="display:inline-block; margin-right:6px;"></div>ORC RUNNING';
+  } else {
+    statusEl.innerHTML = '<div class="hdot err" style="display:inline-block; margin-right:6px;"></div>ORC PAUSED';
+  }
+}
+
+async function orcResume() {
+  try {
+    await fetch('/orc/resume', { method: 'POST' });
+    fetchShadowState();
+  } catch(e) { console.error('[orc-resume]', e); }
+}
+
+// ---------- Ticker, Prices, Fear & Greed ----------
+async function fetchTicker() {
+  try {
+    const res = await fetch('/ticker');
+    const data = await res.json();
+    const track = document.getElementById('ticker-track');
+    if (!data.length) { track.innerHTML = '<span class="ticker-item">NO DATA</span>'; return; }
+    let html = '';
+    data.forEach(i => {
+      const cls = i.change_24h >= 0 ? 'up' : 'dn';
+      html += `<span class="ticker-item"><span class="sym">${i.symbol}</span><span class="${cls}">${i.change_24h>=0?'+':''}${i.change_24h.toFixed(2)}%</span><span>${i.last_price.toFixed(2)}</span></span>`;
+    });
+    track.innerHTML = html + html;
+  } catch(e) { console.error(e); }
+}
+async function fetchPrices() {
+  try {
+    const res = await fetch('/prices');
+    const data = await res.json();
+    for (const [coin, v] of Object.entries(data)) {
+      const pEl = document.getElementById(`price-${coin}`);
+      const cEl = document.getElementById(`chg-${coin}`);
+      if (pEl) pEl.textContent = v.last_price >= 1000 ? `$${v.last_price.toLocaleString()}` : `$${v.last_price.toFixed(2)}`;
+      if (cEl) { cEl.textContent = `${v.change_24h >= 0 ? '+' : ''}${v.change_24h.toFixed(1)}%`; cEl.className = `coin-chg ${v.change_24h >= 0 ? 'up' : 'dn'}`; }
+    }
+  } catch(e) { console.error(e); }
+}
+async function fetchFearGreed() {
+  try {
+    const res = await fetch('/fear-greed');
+    const data = await res.json();
+    document.getElementById('fg-number').textContent = data.value;
+    document.getElementById('fg-label').textContent = data.classification;
+    document.getElementById('fg-value') && (document.getElementById('fg-value').textContent = `${data.value} · ${data.classification}`);
+  } catch(e) { console.error(e); }
+}
+function refreshData() { fetch('/refresh'); setTimeout(fetchSignals, 500); }
+async function startSession() { await fetch('/session/start', {method:'POST'}); }
+
+// ---------- Sparklines ----------
+async function fetchSparklines() {
+  try {
+    const res = await fetch('/sparklines');
+    const data = await res.json();
+    for (const [coin, prices] of Object.entries(data)) {
+      if (!prices || prices.length < 2) continue;
+      const el = document.getElementById(`spark-${coin}`);
+      if (!el) continue;
+      const mn = Math.min(...prices), mx = Math.max(...prices);
+      const range = mx - mn || 1;
+      const pts = prices.map((p, i) => {
+        const x = (i / (prices.length - 1)) * 200;
+        const y = 17 - ((p - mn) / range) * 16;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      el.setAttribute('points', pts);
+      // colour by trend
+      const trend = prices[prices.length-1] > prices[0];
+      el.setAttribute('stroke', trend ? '#22c55e' : '#ef4444');
+    }
+  } catch(e) { console.error('[sparklines]', e); }
+}
+
+// ---------- Higher-timeframe trend (1h / 4h) ----------
+// Always-visible strip on every card so a 15m WAIT never hides a multi-hour move.
+async function fetchHTF() {
+  try {
+    const res = await fetch('/htf');
+    const data = await res.json();
+    window._htfData = data;   // used by the proactive announcer
+    for (const [coin, tfs] of Object.entries(data)) {
+      const row = document.getElementById(`htf-${coin}`);
+      if (!row || !tfs) continue;
+      const spans = row.querySelectorAll('.htf-tf');
+      const order = ['1h', '4h'];
+      order.forEach((tf, i) => {
+        const span = spans[i];
+        if (!span) return;
+        const d = tfs[tf] || {dir:'FLAT', pct:0};
+        const arrow = d.dir === 'LONG' ? '↑' : d.dir === 'SHORT' ? '↓' : '→';
+        const cls   = d.dir === 'LONG' ? 'htf-tf htf-up' : d.dir === 'SHORT' ? 'htf-tf htf-dn' : 'htf-tf htf-flat';
+        const pct   = (d.pct >= 0 ? '+' : '') + (d.pct != null ? d.pct.toFixed(2) : '0.00') + '%';
+        span.className = cls;
+        span.innerHTML = `${tf} <b>${arrow} ${pct}</b>`;
+      });
+    }
+  } catch(e) { console.error('[htf]', e); }
+}
+
+// ---------- Market meta (BTC dom, OI) ----------
+async function fetchMarketMeta() {
+  try {
+    const res = await fetch('/market-meta');
+    const data = await res.json();
+    if (data.btc_dom != null) {
+      const el = document.getElementById('btc-dom');
+      if (el) el.textContent = `${data.btc_dom}%`;
+    }
+    if (data.oi) {
+      const btcOi = data.oi.BTC;
+      const el = document.getElementById('oi-value');
+      if (el && btcOi) el.textContent = `BTC $${btcOi}M`;
+    }
+  } catch(e) { console.error('[market-meta]', e); }
+}
+
+// ---------- Whale flow from HL trades ----------
+async function fetchWhaleFlow() {
+  try {
+    const res = await fetch('/whale-flow');
+    const data = await res.json();
+    window._whaleData = data;  // cache — renderSignalDetails reads this on click
+    // refresh center panel if a coin is selected
+    if (window._selectedCoin && window._signalData) {
+      renderSignalDetails(window._signalData, window._selectedCoin);
+    }
+  } catch(e) { console.error('[whale-flow]', e); }
+}
+
+// ---------- Wire funding label from signal data ----------
+function updateFundingLabel(signalData) {
+  const el = document.getElementById('funding-label');
+  if (!el || !signalData.BTC) return;
+  const rate = signalData.BTC.signals?.funding?.funding_rate;
+  if (rate == null) return;
+  const pct = (rate * 100).toFixed(5);
+  const val = parseFloat(pct);
+  el.textContent = `${val >= 0 ? '+' : ''}${pct}%/hr`;
+  el.className = `signal-val ${val > 0.000008 ? 'bear' : val < -0.000008 ? 'bull' : 'neut'}`;
+}
+
+// ---------- Model select (legacy shim — picker now handles this) ----------
+let _activeModel = 'mistral:latest';
+function setModel(val) { pickModel(val, val); }
+
+// ---------- Model picker ----------
+function pickModel(id, label) {
+  _activeModel = id;
+  const pill = document.getElementById('model-pill-label');
+  if (pill) pill.textContent = label || id;
+  document.querySelectorAll('.model-option').forEach(el => {
+    el.classList.toggle('active', el.dataset.modelId === id);
+  });
+  const dd = document.getElementById('model-dropdown');
+  if (dd) dd.classList.remove('open');
+  const btn = document.getElementById('model-pill-btn');
+  if (btn) btn.classList.remove('open');
+}
+// ── Custom dropdown helpers ──
+function toggleDD(id, e) {
+  if (e) e.stopPropagation();
+  const dd = document.getElementById('dd-' + id);
+  if (!dd) return;
+  const isOpen = dd.classList.contains('open');
+  document.querySelectorAll('.cust-dd.open').forEach(d => d.classList.remove('open'));
+  if (!isOpen) dd.classList.add('open');
+}
+function pickDD(id, value, label) {
+  document.getElementById('dd-' + id + '-label').textContent = label;
+  const hidden = document.getElementById('st-' + id);
+  if (hidden) hidden.value = value;
+  document.querySelectorAll('#dd-' + id + '-panel .cust-dd-item').forEach(i => i.classList.remove('active'));
+  const panel = document.getElementById('dd-' + id + '-panel');
+  if (panel) panel.querySelectorAll('.cust-dd-item').forEach(i => {
+    if (i.textContent.trim().startsWith(label)) i.classList.add('active');
+  });
+  const dd = document.getElementById('dd-' + id);
+  if (dd) dd.classList.remove('open');
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.cust-dd')) document.querySelectorAll('.cust-dd.open').forEach(d => d.classList.remove('open'));
+  if (!e.target.closest('.model-picker')) {
+    const dd = document.getElementById('model-dropdown');
+    if (dd) dd.classList.remove('open');
+    const btn = document.getElementById('model-pill-btn');
+    if (btn) btn.classList.remove('open');
+  }
+});
+
+function toggleModelMenu(e) {
+  e.stopPropagation();
+  const dd = document.getElementById('model-dropdown');
+  const btn = document.getElementById('model-pill-btn');
+  if (!dd) return;
+  const open = dd.classList.toggle('open');
+  if (btn) btn.classList.toggle('open', open);
+  if (open) loadModels();
+}
+function loadModels() {
+  fetch('/chat/models').then(r => r.json()).then(data => {
+    const dd = document.getElementById('model-dropdown');
+    if (!dd) return;
+    let html = '';
+    // Anthropic group
+    if (data.anthropic && data.anthropic.length) {
+      html += '<div class="model-group-label">Anthropic API</div>';
+      data.anthropic.forEach(m => {
+        const active = m.id === _activeModel ? ' active' : '';
+        html += `<div class="model-option${active}" data-model-id="${m.id}" onclick="pickModel('${m.id}','${m.name}')">${m.name} <span class="model-badge api">${m.cost}</span></div>`;
+      });
+    }
+    // Ollama group
+    if (data.ollama && data.ollama.length) {
+      html += '<div class="model-group-label">Local (Ollama)</div>';
+      data.ollama.forEach(m => {
+        const active = m.id === _activeModel ? ' active' : '';
+        html += `<div class="model-option${active}" data-model-id="${m.id}" onclick="pickModel('${m.id}','${m.id}')">${m.id} <span class="model-badge local">LOCAL</span></div>`;
+      });
+    }
+    if (!html) html = '<div class="model-option" style="opacity:0.5">No models available</div>';
+    dd.innerHTML = html;
+  }).catch(() => {});
+}
+document.addEventListener('click', () => {
+  const dd = document.getElementById('model-dropdown');
+  const btn = document.getElementById('model-pill-btn');
+  if (dd) dd.classList.remove('open');
+  if (btn) btn.classList.remove('open');
+});
+
+
+// ---------- Session ----------
+// Phase 0/1: clients persist a session id so the /chat cap is per-browser.
+// Crypto UUID API is universal in modern browsers; older fallback builds a
+// sufficiently-shaped random id from the alnum charset the validator accepts.
+function _getOrCreateSessionId() {
+  let sid = localStorage.getItem('samwise_session_id');
+  if (typeof sid === 'string' && /^[A-Za-z0-9_\-]{8,80}$/.test(sid)) return sid;
+  try {
+    sid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : '';
+  } catch (_) { sid = ''; }
+  if (!sid) sid = 'sess_' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-6);
+  localStorage.setItem('samwise_session_id', sid);
+  return sid;
+}
+const _sessionId = _getOrCreateSessionId();
+
+// ---------- Chat ----------
+let chatHistory = [];
+let _chatBusy = false;
+
+async function sendChat(textOverride) {
+  if (_chatBusy) return;
+  const input = document.getElementById('chat-input');
+  let msg = (textOverride || input.value).trim();
+  if (!msg) return;
+  _chatBusy = true;
+
+  // Use picker model; !deep prefix forces Sonnet regardless
+  let routedModel = _activeModel || 'mistral:latest';
+  let deepFlag = false;
+  if (/^!deep\s*/i.test(msg)) { msg = msg.replace(/^!deep\s*/i, '').trim(); routedModel = 'sonnet'; deepFlag = true; }
+
+
+  // Silence mic while AI is thinking + speaking — prevents echo pickup.
+  // Null the old onend FIRST so the abort can't schedule a stray restart (double-open guard).
+  if (_restartTimer) { clearTimeout(_restartTimer); _restartTimer = null; }
+  if (_voiceMode && _recognition) { try { _recognition.onend = null; _recognition.abort(); } catch(_){} _recognition = null; }
+  const _isBrief = msg === '__BRIEF__';
+  _lastUserMsg = _isBrief ? 'market brief' : msg;
+  if (!_isBrief) appendMsg('user', (deepFlag ? '[deep] ' : '') + msg);
+  input.value = ''; input.focus();
+  chatHistory.push({ role: 'user', content: msg });
+  appendMsg('thinking', _isBrief ? '…reading market' : `…[${routedModel}]`);
+  try {
+    // Only block on signal fetch if we have zero state (very first load).
+    // Background setInterval(fetchSignals, 10000) keeps state fresh — no need to block chat.
+    if (!window.lastSignalState) {
+      await fetchSignals();
+    }
+    const _chatAbort = new AbortController();
+    const _chatTimeoutId = setTimeout(() => _chatAbort.abort(), 25000);
+    const res = await fetch('/chat?session_id=' + encodeURIComponent(_sessionId), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Session-Id': _sessionId },
+      signal: _chatAbort.signal,
+      body: JSON.stringify({
+        message: msg, signal_state: window.lastSignalState || {},
+        signal_age_seconds: window._lastSignalTs ? Math.round((Date.now() - window._lastSignalTs) / 1000) : null,
+        history: chatHistory.slice(0, -1), model: routedModel,
+        session_id: _sessionId,
+      })
+    });
+    clearTimeout(_chatTimeoutId);
+    const data = await res.json();
+    document.querySelector('.msg-wrap:has(.msg.thinking)')?.remove();
+    if (data.error) { appendMsg('error', data.error); }
+    else {
+      appendMsg('assistant', data.reply);
+      chatHistory.push({ role: 'assistant', content: data.reply });
+      if (_voiceMode) await _speak(data.reply);
+    }
+  } catch(e) {
+    document.querySelector('.msg-wrap:has(.msg.thinking)')?.remove();
+    appendMsg('error', 'Connection error.');
+  }
+  _chatBusy = false;
+  // Restart mic automatically for seamless back-and-forth (debounced, single instance)
+  if (_voiceMode) _scheduleRestart(500);  // 500ms: mic starts after audio end + room settle
+}
+
+// Single debounced mic restart — clears any pending timer so only ONE restart is ever queued.
+function _scheduleRestart(delay) {
+  if (_restartTimer) { clearTimeout(_restartTimer); }
+  _restartTimer = setTimeout(() => { _restartTimer = null; _startRecognition(); }, delay);
+}
+
+let _lastUserMsg = '';
+function appendMsg(role, text) {
+  const c = document.getElementById('chat-messages');
+  const now = new Date().toLocaleTimeString('en-NZ', { hour:'2-digit', minute:'2-digit', hour12:true });
+  const isUser      = role === 'user';
+  const isAssistant = role === 'assistant';
+  const isThinking  = role === 'thinking';
+  const isError     = role === 'error';
+  const bubbleRole  = isUser ? 'user' : isAssistant ? 'bot' : role;
+
+  // Outer wrapper
+  const wrap = document.createElement('div');
+  wrap.className = `msg-wrap ${isUser ? 'user' : 'bot'}`;
+
+  // Sender label (skip for thinking/error)
+  if (!isThinking && !isError) {
+    const sender = document.createElement('div');
+    sender.className = 'msg-sender';
+    sender.textContent = isUser ? 'You' : 'Samwise';
+    wrap.appendChild(sender);
+  }
+
+  // Bubble
+  const bubble = document.createElement('div');
+  bubble.className = `msg ${bubbleRole}`;
+  bubble.textContent = text;
+  wrap.appendChild(bubble);
+
+  // Footer: timestamp + rating buttons (bot only)
+  if (isAssistant) {
+    const footer = document.createElement('div');
+    footer.className = 'msg-footer';
+    const ts = document.createElement('span');
+    ts.className = 'msg-time';
+    ts.textContent = now;
+    footer.appendChild(ts);
+    const capture = { user: _lastUserMsg, bot: text };
+    [['👍', 1], ['👎', -1]].forEach(([icon, val]) => {
+      const btn = document.createElement('button');
+      btn.textContent = icon;
+      btn.title = val === 1 ? 'Good' : 'Bad';
+      btn.style.cssText = 'background:none;border:none;cursor:pointer;font-size:11px;opacity:0.28;padding:0 1px;transition:opacity 0.15s';
+      btn.onmouseenter = () => { if (!btn.disabled) btn.style.opacity = '0.85'; };
+      btn.onmouseleave = () => { if (!btn.disabled) btn.style.opacity = '0.28'; };
+      btn.onclick = () => {
+        fetch('/chat/rate', { method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ rating: val, user_msg: capture.user, bot_reply: capture.bot }) });
+        footer.querySelectorAll('button').forEach(b => { b.disabled = true; b.style.opacity = '0.12'; });
+        btn.style.opacity = val === 1 ? '0.9' : '0.55';
+      };
+      footer.appendChild(btn);
+    });
+    wrap.appendChild(footer);
+  } else if (isUser) {
+    const ts = document.createElement('div');
+    ts.className = 'msg-time';
+    ts.textContent = now;
+    wrap.appendChild(ts);
+  }
+
+  c.appendChild(wrap);
+  c.scrollTop = c.scrollHeight;
+}
+window.lastSignalState = {};
+
+// ---------- Voice ----------
+let _voiceMode = false;
+let _recognition = null;
+let _restartTimer = null;   // single pending mic-restart timer (prevents double-open)
+let _synth = window.speechSynthesis;
+let _currentAudio = null;
+let _lastSpeechEndTime = 0;   // when Sam last finished speaking — used for echo blanking
+const ECHO_BLANK_MS = 800;   // reduced from 1800 — _isSpeaking already covers playback duration   // ignore STT input for this long after Sam's audio ends
+let _micMuted   = false;      // user muted their own mic (Sam keeps talking, stops listening)
+let _autoTalk   = false;      // Sam speaks proactively on events
+let _isSpeaking = false;      // true while Sam's audio is playing — gates the mic (no-headphone feedback guard)
+let _speakSeq   = 0;          // incremented on every _speak call — lets superseded calls self-cancel
+const STT_MIN_CONF = 0.6;     // reject low-confidence transcripts (music / background bleed)
+let _announced = {};          // de-dupe key -> last spoken timestamp
+let _prevGo = {};             // coin -> last announced GO direction
+let _prevOrc = {};            // coin -> last seen Orc position direction
+
+function _cleanForTTS(text) {
+  return text
+    .replace(/\*\*/g, '').replace(/[*_`#>]/g, '')  // markdown
+    .replace(/\|/g, ',')                             // pipes → natural pause
+    .replace(/🐂|🐻|🙄|⚡|⚠️/g, '')               // emojis
+    .replace(/(\w+):\s*/g, '$1. ')                   // "BTC: foo" → "BTC. foo"
+    .replace(/(\d+),(\d{3})/g, '$1$2')              // 65,716 → 65716 (no "sixty-five comma...")
+    .replace(/\s+/g, ' ').trim();
+}
+
+function _firstSentences(text, n=2) {
+  // Trim to first N sentences to reduce ElevenLabs generation lag
+  const parts = text.match(/[^.!?]+[.!?]+/g);
+  if (!parts || parts.length <= n) return text.slice(0, 300);
+  return parts.slice(0, n).join(' ').trim();
+}
+
+async function _speak(text) {
+  // Claim this speak slot — any prior _speak call will see mySeq !== _speakSeq and bail early.
+  const mySeq = ++_speakSeq;
+  const btn = document.getElementById('mic-btn');
+  const clean = _cleanForTTS(text);
+  // Kill any current audio immediately so the browser releases it.
+  if (_currentAudio) { try { _currentAudio.pause(); } catch(_){} _currentAudio.src = ''; _currentAudio = null; }
+  if (_synth) _synth.cancel();
+  _isSpeaking = true;
+  try {
+    if (btn) { btn.classList.add('speaking'); btn.title = 'ElevenLabs'; }
+    const res = await fetch('/speak-el', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text: clean})
+    });
+    // If superseded while fetching, bail — don't play stale audio.
+    if (mySeq

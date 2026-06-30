@@ -1,0 +1,2 @@
+ts,close_ts,coin,direction,entry,exit,pnl,pnl_pct,reason,confidence,win,partial,source
+2026-06-28T16:26:05.970248+00:00Z,2026-06-28T16:26:05.970906+00:00Z,BTC,LONG,60038.004,59620.175,-179.1385,-0.8952,dq_stop,0.158,0,,dq

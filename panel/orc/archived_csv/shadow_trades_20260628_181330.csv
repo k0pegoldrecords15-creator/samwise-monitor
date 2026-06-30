@@ -1,0 +1,3 @@
+ts,coin,direction,entry,exit,pnl,pnl_pct,reason,confidence,win,partial
+2026-06-28T05:34:44.451088+00:00Z,SOL,SHORT,70.5977,70.3992,5.2713,0.0815,deep_trail,0.753,1,
+2026-06-28T06:01:13.687272+00:00Z,BTC,SHORT,60019.975,60014.9925,-17.7219,-0.1917,deep_trail,0.857,0,
